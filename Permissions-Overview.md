@@ -1,10 +1,3 @@
-# Permissions
-
-The following is cut/paste from a doc received from Ilia describing
-the various permissions.
-
-## The org permissions:
-
 ### Org manager
 The org-admin permission is used to edit the ACL on the org.
 As such an org-admin can set herself as someone with billing-admin rights, or
