@@ -1,43 +1,43 @@
 1. Find the GUID of your space and set an APP_NAME:
 
-```
-export CF_API_ENDPOINT=$(cf api | awk '{print $3}')
-export SPACE_GUID=$(cf space [your-space] --guid)
-export APP_NAME=[your-app-name]
-```
+  ```
+  export CF_API_ENDPOINT=$(cf api | awk '{print $3}')
+  export SPACE_GUID=$(cf space [your-space] --guid)
+  export APP_NAME=[your-app-name]
+  ```
 
 1. Create an empty app ([docs](http://apidocs.cloudfoundry.org/release-candidate/apps_(experimental)/create_an_app.html)):
 
   Choose one of the following methods of creating the app for defaults, custom buildpack / stack, or docker application.
 
-```
-APP_GUID=$(cf curl /v3/apps -X POST -d '{"name":"'$APP_NAME'","relationships": {"space": {"guid": "'$SPACE_GUID'"} } }' | tee /dev/tty | jq -r .guid)
-```
+  ```
+  APP_GUID=$(cf curl /v3/apps -X POST -d '{"name":"'$APP_NAME'","relationships": {"space": {"guid": "'$SPACE_GUID'"} } }' | tee /dev/tty | jq -r .guid)
+  ```
 
-```
-APP_GUID=$(cf curl /v3/apps -X POST -d '{"name":"'$APP_NAME'",
-  "relationships": {"space": {"guid": "'$SPACE_GUID'"} },
-  "lifecycle": { "type": "buildpack", "data": { "stack": "cflinuxfs2", "buildpack": "ruby_buildpack"} }' | tee /dev/tty | jq -r .guid)
-```
+  ```
+  APP_GUID=$(cf curl /v3/apps -X POST -d '{"name":"'$APP_NAME'",
+    "relationships": {"space": {"guid": "'$SPACE_GUID'"} },
+    "lifecycle": { "type": "buildpack", "data": { "stack": "cflinuxfs2", "buildpack": "ruby_buildpack"} }' | tee /dev/tty | jq -r .guid)
+  ```
   
-```
-APP_GUID=$(cf curl /v3/apps -X POST -d '{"name":"'$APP_NAME'",
-  "relationships": {"space": {"guid": "'$SPACE_GUID'"} },
-  "lifecycle": { "type": "docker", "data": {} } }' | tee /dev/tty | jq -r .guid)
-```
+  ```
+  APP_GUID=$(cf curl /v3/apps -X POST -d '{"name":"'$APP_NAME'",
+    "relationships": {"space": {"guid": "'$SPACE_GUID'"} },
+    "lifecycle": { "type": "docker", "data": {} } }' | tee /dev/tty | jq -r .guid)
+  ```
 
 1. Create an empty package for the app ([docs](http://apidocs.cloudfoundry.org/release-candidate/packages_(experimental)/create_a_package.html)):
 
-```
-PACKAGE_GUID=$(cf curl /v3/apps/$APP_GUID/packages -X POST -d '{"type":"bits"}' | tee /dev/tty | jq -r .guid)
-```
+  ```
+  PACKAGE_GUID=$(cf curl /v3/apps/$APP_GUID/packages -X POST -d '{"type":"bits"}' | tee /dev/tty | jq -r .guid)
+  ```
   
-```
-PACKAGE_GUID=$(cf curl /v3/apps/[your-app-guid]/packages -X POST -d '{"type":"docker",
-                                                      "data": {
-                                                        "image": "registry/image:latest" 
-                                                      }}' | tee /dev/tty | jq -r .guid)
-```
+  ```
+  PACKAGE_GUID=$(cf curl /v3/apps/[your-app-guid]/packages -X POST -d '{"type":"docker",
+                                                        "data": {
+                                                          "image": "registry/image:latest" 
+                                                        }}' | tee /dev/tty | jq -r .guid)
+  ```
 
   Note: The output of this command includes your new package's GUID  
   Note: Other package types are also supported. See documentation for Create a Package.
