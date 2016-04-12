@@ -1,7 +1,9 @@
 1. Find the GUID of your space:
 
-`export SPACE_GUID=$(cf space [your-space --guid)`
-`export APP_NAME=[your-app-name]`
+```
+export SPACE_GUID=$(cf space [your-space --guid)
+export APP_NAME=[your-app-name]
+```
 
 1. Create an empty app ([docs](http://apidocs.cloudfoundry.org/release-candidate/apps_(experimental)/create_an_app.html)):
 
