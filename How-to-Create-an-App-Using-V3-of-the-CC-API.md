@@ -1,9 +1,9 @@
 1. Find the GUID of your space and set an APP_NAME:
 
   ```
-  export CF_API_ENDPOINT=$(cf api | awk '{print $3}')
-  export SPACE_GUID=$(cf space `cf target | tail -n 1 | awk '{print $2}'` --guid)
-  export APP_NAME=[your-app-name]
+  CF_API_ENDPOINT=$(cf api | awk '{print $3}')
+  SPACE_GUID=$(cf space `cf target | tail -n 1 | awk '{print $2}'` --guid)
+  APP_NAME=[your-app-name]
   ```
 
 1. Create an empty app ([docs](http://apidocs.cloudfoundry.org/release-candidate/apps_(experimental)/create_an_app.html)):
