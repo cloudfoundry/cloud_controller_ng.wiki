@@ -1,45 +1,43 @@
-1. Find the GUID of your space:
+1. Find the GUID of your space and set an APP_NAME:
 
 ```
-export SPACE_GUID=$(cf space [your-space --guid)
+export CF_API_ENDPOINT=$(cf api | awk '{print $3}')
+export SPACE_GUID=$(cf space [your-space] --guid)
 export APP_NAME=[your-app-name]
 ```
 
 1. Create an empty app ([docs](http://apidocs.cloudfoundry.org/release-candidate/apps_(experimental)/create_an_app.html)):
 
-  Note: The output of this command includes your new app's GUID
+  Choose one of the following methods of creating the app for defaults, custom buildpack / stack, or docker application.
 
-  App now also accepts `lifecycle` settings. To create the app with a specific `buildpack` or `stack` do the following:
+```
+APP_GUID=$(cf curl /v3/apps -X POST -d '{"name":"'$APP_NAME'","relationships": {"space": {"guid": "'$SPACE_GUID'"} } }' | tee /dev/tty | jq -r .guid)
+```
 
-  * Defaults
-  ```
-  cf curl /v3/apps -X POST -d '{"name":"'$APP_NAME'","relationships": {"space": {"guid": "'$SPACE_GUID'"} } }'
-  ```
-
-  ```
-  cf curl /v3/apps -X POST -d '{"name":"app-name",
-                                "relationships": {"space": {"guid": "[your-space-guid]"} },
-                                "lifecycle": { "type": "buildpack", "data": { "stack": "cflinuxfs2", "buildpack": "ruby_buildpack"} }'
-  ```
+```
+APP_GUID=$(cf curl /v3/apps -X POST -d '{"name":"'$APP_NAME'",
+  "relationships": {"space": {"guid": "'$SPACE_GUID'"} },
+  "lifecycle": { "type": "buildpack", "data": { "stack": "cflinuxfs2", "buildpack": "ruby_buildpack"} }' | tee /dev/tty | jq -r .guid)
+```
   
-  ```
-  cf curl /v3/apps -X POST -d '{"name":"app-name",
-                                "relationships": {"space": {"guid": "[your-space-guid]"} },
-                                "lifecycle": { "type": "docker", "data": {} } }'
-  ```
+```
+APP_GUID=$(cf curl /v3/apps -X POST -d '{"name":"'$APP_NAME'",
+  "relationships": {"space": {"guid": "'$SPACE_GUID'"} },
+  "lifecycle": { "type": "docker", "data": {} } }' | tee /dev/tty | jq -r .guid)
+```
 
 1. Create an empty package for the app ([docs](http://apidocs.cloudfoundry.org/release-candidate/packages_(experimental)/create_a_package.html)):
 
-  ```
-  cf curl /v3/apps/[your-app-guid]/packages -X POST -d '{"type":"bits"}'
-  ```
+```
+PACKAGE_GUID=$(cf curl /v3/apps/$APP_GUID/packages -X POST -d '{"type":"bits"}' | tee /dev/tty | jq -r .guid)
+```
   
-  ```
-  cf curl /v3/apps/[your-app-guid]/packages -X POST -d '{"type":"docker",
-                                                        "data": {
-                                                          "image": "registry/image:latest" 
-                                                        }}'
-  ```
+```
+PACKAGE_GUID=$(cf curl /v3/apps/[your-app-guid]/packages -X POST -d '{"type":"docker",
+                                                      "data": {
+                                                        "image": "registry/image:latest" 
+                                                      }}' | tee /dev/tty | jq -r .guid)
+```
 
   Note: The output of this command includes your new package's GUID  
   Note: Other package types are also supported. See documentation for Create a Package.
@@ -52,34 +50,34 @@ export APP_NAME=[your-app-name]
 
 1. If your package is type buildpack, upload your bits to your new package ([docs](http://apidocs.cloudfoundry.org/release-candidate/packages_(experimental)/upload_bits_for_a_package_of_type_bits.html)):
 
-  ``curl http://api.example.com/v3/packages/[your-package-guid]/upload -F bits=@"my-app.zip" -H "Authorization: `cf oauth-token | grep bearer`"``
+  ``curl $CF_API_ENDPOINT/v3/packages/$PACKAGE_GUID/upload -F bits=@"my-app.zip" -H "Authorization: `cf oauth-token | grep bearer`"``
 
 1. Stage your package and create a droplet ([docs](http://apidocs.cloudfoundry.org/release-candidate/packages_(experimental)/stage_a_package.html)):
 
-  `cf curl /v3/packages/[your-package-guid]/droplets -X POST -d '{}'`
+  `DROPLET_GUID=$(cf curl /v3/packages/$PACKAGE_GUID/droplets -X POST -d '{}' | tee /dev/tty | jq -r .guid)`
 
   Note: The output of this command includes your new droplet's GUID
 
 1. Assign your droplet to your app ([docs](http://apidocs.cloudfoundry.org/release-candidate/apps_(experimental)/assigning_a_droplet_as_a_an_apps_current_droplet.html)):
 
-  `cf curl /v3/apps/[your-app-guid]/current_droplet -X PUT -d '{"droplet_guid": "[your-droplet-guid]"}'`
+  `cf curl /v3/apps/$APP_GUID/current_droplet -X PUT -d '{"droplet_guid": "'$DROPLET_GUID'"}'`
 
 1. Create a route:
 
-  `CF_TRACE=true cf create-route [space-name] [domain-name] -n [host-name]`
-
-  Note: The CF_TRACE output includes your new route's GUID under metadata->guid of the last response
+  ```
+  CF_TRACE=true cf create-route [space-name] [domain-name] -n [host-name]
+  ROUTE_GUID=[copy route's GUID under metadata->guid of the last response]
+  ```
 
 1. Map the route to your app ([docs](http://apidocs.cloudfoundry.org/release-candidate/app_routes_(experimental)/map_a_route.html)):
 
-  `cf curl /v3/apps/[your-app-guid]/route_mappings -X POST -d '{"relationships": {"route": {"guid": "[your-route-guid]"} } }'`
+  `cf curl /v3/apps/$APP_GUID/route_mappings -X POST -d '{"relationships": {"route": {"guid": "'$ROUTE_GUID'"} } }'`
 
 1. Start your app ([docs](http://apidocs.cloudfoundry.org/release-candidate/apps_(experimental)/starting_an_app.html)):
 
-  `cf curl /v3/apps/[your-app-guid]/start -X PUT`
+  `cf curl /v3/apps/$APP_GUID/start -X PUT`
 
 1. Visit your app at the new route to confirm that it is up
-
 
 ## V3 Service Bindings
 
