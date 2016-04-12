@@ -11,6 +11,7 @@ export APP_NAME=[your-app-name]
 
   App now also accepts `lifecycle` settings. To create the app with a specific `buildpack` or `stack` do the following:
 
+  * Defaults
   ```
   cf curl /v3/apps -X POST -d '{"name":"'$APP_NAME'","relationships": {"space": {"guid": "'$SPACE_GUID'"} } }'
   ```
