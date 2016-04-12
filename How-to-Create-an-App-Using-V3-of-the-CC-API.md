@@ -2,7 +2,7 @@
 
   ```
   export CF_API_ENDPOINT=$(cf api | awk '{print $3}')
-  export SPACE_GUID=$(cf space [your-space] --guid)
+  export SPACE_GUID=$(cf space `cf target | tail -n 1 | awk '{print $2}'` --guid)
   export APP_NAME=[your-app-name]
   ```
 
