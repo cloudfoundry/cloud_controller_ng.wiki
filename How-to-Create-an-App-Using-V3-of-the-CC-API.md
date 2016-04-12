@@ -71,7 +71,7 @@
 
 1. Map the route to your app ([docs](http://apidocs.cloudfoundry.org/release-candidate/app_routes_(experimental)/map_a_route.html)):
 
-  `cf curl /v3/apps/$APP_GUID/route_mappings -X POST -d '{"relationships": {"route": {"guid": "'$ROUTE_GUID'"} } }'`
+  `cf curl /v3/route_mappings -X POST -d '{"relationships": {"route": {"guid": "'$ROUTE_GUID'"}, "app": {"guid": "'$APP_GUID'"} } }'`
 
 1. Start your app ([docs](http://apidocs.cloudfoundry.org/release-candidate/apps_(experimental)/starting_an_app.html)):
 
