@@ -33,9 +33,10 @@
   ```
   
   ```
+  DOCKER_IMAGE=registry/image:latest
   PACKAGE_GUID=$(cf curl /v3/apps/[your-app-guid]/packages -X POST -d '{"type":"docker",
                                                         "data": {
-                                                          "image": "registry/image:latest" 
+                                                          "image": "'$DOCKER_IMAGE'" 
                                                         }}' | tee /dev/tty | jq -r .guid)
   ```
 
