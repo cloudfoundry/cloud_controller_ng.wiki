@@ -5,9 +5,9 @@ we are generally not in favor of wholesale rewrites of components and prefer to
 refactor in place, this is somewhat difficult with the previous CC code base
 for a few reasons.  
 
-1) the rest of CF uses Sinatra rather than Rails and we want to unify our http framework 
-2) we are converging on Sequel rather than Active Record for our ORM, so we want to unify this in the CC
-3) the previous CC used hybrid event/fiber based concurrency model that cause a lot of issue with developers accidentally blocking the event loop.  
+1. the rest of CF uses Sinatra rather than Rails and we want to unify our http framework 
+2. we are converging on Sequel rather than Active Record for our ORM, so we want to unify this in the CC
+3. the previous CC used hybrid event/fiber based concurrency model that cause a lot of issue with developers accidentally blocking the event loop.  
 
 While we're generally in favor of evented and/or fiber based systems when running at high levels of concurrency, the CC does not fit that usage pattern, so the trade offs are not
 worth it.  A thread per request is perfectly fine for the CC and avoids having to worry about eventloop blocking issues.
