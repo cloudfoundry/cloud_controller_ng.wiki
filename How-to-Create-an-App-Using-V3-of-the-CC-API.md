@@ -61,7 +61,7 @@
 
 1. Assign your droplet to your app ([docs](http://apidocs.cloudfoundry.org/release-candidate/apps_(experimental)/assigning_a_droplet_as_a_an_apps_current_droplet.html)):
 
-  `cf curl /v3/apps/$APP_GUID/current_droplet -X PUT -d '{"droplet_guid": "'$DROPLET_GUID'"}'`
+  `cf curl /v3/apps/$APP_GUID/droplets/current -X PUT -d '{"droplet_guid": "'$DROPLET_GUID'"}'`
 
 1. Create a route:
 
