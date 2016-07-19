@@ -6,7 +6,7 @@
   APP_NAME=[your-app-name]
   ```
 
-1. Create an empty app ([docs](http://v3-apidocs.cloudfoundry.org/release-candidate/apps_(experimental)/create_an_app.html)):
+1. Create an empty app ([docs](http://v3-apidocs.cloudfoundry.org/version/release-candidate/index.html#create-an-app)):
 
   Choose one of the following methods of creating the app for defaults, custom buildpack / stack, or docker application.
 
@@ -26,7 +26,7 @@
     "lifecycle": { "type": "docker", "data": {} } }' | tee /dev/tty | jq -r .guid)
   ```
 
-1. Create an empty package for the app ([docs](http://apidocs.cloudfoundry.org/release-candidate/packages_(experimental)/create_a_package.html)):
+1. Create an empty package for the app ([docs](http://v3-apidocs.cloudfoundry.org/version/release-candidate/index.html#create-a-package)):
 
   ```
   PACKAGE_GUID=$(cf curl /v3/apps/$APP_GUID/packages -X POST -d '{"type":"bits"}' | tee /dev/tty | jq -r .guid)
@@ -53,13 +53,13 @@
 
   ``curl $CF_API_ENDPOINT/v3/packages/$PACKAGE_GUID/upload -F bits=@"my-app.zip" -H "Authorization: `cf oauth-token | grep bearer`"``
 
-1. Stage your package and create a droplet ([docs](http://apidocs.cloudfoundry.org/release-candidate/packages_(experimental)/stage_a_package.html)):
+1. Stage your package and create a droplet ([docs](http://v3-apidocs.cloudfoundry.org/version/release-candidate/index.html#upload-package-bits)):
 
   `DROPLET_GUID=$(cf curl /v3/packages/$PACKAGE_GUID/droplets -X POST -d '{}' | tee /dev/tty | jq -r .guid)`
 
   Note: The output of this command includes your new droplet's GUID
 
-1. Assign your droplet to your app ([docs](http://apidocs.cloudfoundry.org/release-candidate/apps_(experimental)/assigning_a_droplet_as_a_an_apps_current_droplet.html)):
+1. Assign your droplet to your app ([docs](http://v3-apidocs.cloudfoundry.org/version/release-candidate/index.html#set-current-droplet-for-an-app)):
 
   `cf curl /v3/apps/$APP_GUID/droplets/current -X PUT -d '{"droplet_guid": "'$DROPLET_GUID'"}'`
 
@@ -70,11 +70,11 @@
   ROUTE_GUID=[copy route's GUID under metadata->guid of the last response]
   ```
 
-1. Map the route to your app ([docs](http://apidocs.cloudfoundry.org/release-candidate/app_routes_(experimental)/map_a_route.html)):
+1. Map the route to your app ([docs](http://v3-apidocs.cloudfoundry.org/version/release-candidate/index.html#create-a-route-mapping)):
 
   `cf curl /v3/route_mappings -X POST -d '{"relationships": {"route": {"guid": "'$ROUTE_GUID'"}, "app": {"guid": "'$APP_GUID'"} } }'`
 
-1. Start your app ([docs](http://apidocs.cloudfoundry.org/release-candidate/apps_(experimental)/starting_an_app.html)):
+1. Start your app ([docs](http://v3-apidocs.cloudfoundry.org/version/release-candidate/index.html#start-an-app)):
 
   `cf curl /v3/apps/$APP_GUID/start -X PUT`
 
