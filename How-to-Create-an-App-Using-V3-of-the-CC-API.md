@@ -6,7 +6,7 @@
   APP_NAME=[your-app-name]
   ```
 
-1. Create an empty app ([docs](http://apidocs.cloudfoundry.org/release-candidate/apps_(experimental)/create_an_app.html)):
+1. Create an empty app ([docs](http://v3-apidocs.cloudfoundry.org/release-candidate/apps_(experimental)/create_an_app.html)):
 
   Choose one of the following methods of creating the app for defaults, custom buildpack / stack, or docker application.
 
