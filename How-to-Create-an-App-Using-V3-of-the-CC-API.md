@@ -49,11 +49,11 @@
 
   Note: The zip file should not have a folder as the top-level item (e.g. create the zip file from within your app’s directory)
 
-1. If your package is type buildpack, upload your bits to your new package ([docs](http://apidocs.cloudfoundry.org/release-candidate/packages_(experimental)/upload_bits_for_a_package_of_type_bits.html)):
+1. If your package is type buildpack, upload your bits to your new package ([docs](http://v3-apidocs.cloudfoundry.org/version/release-candidate/index.html#upload-package-bits)):
 
   ``curl $CF_API_ENDPOINT/v3/packages/$PACKAGE_GUID/upload -F bits=@"my-app.zip" -H "Authorization: `cf oauth-token | grep bearer`"``
 
-1. Stage your package and create a droplet ([docs](http://v3-apidocs.cloudfoundry.org/version/release-candidate/index.html#upload-package-bits)):
+1. Stage your package and create a droplet ([docs](http://v3-apidocs.cloudfoundry.org/version/release-candidate/index.html#stage-a-package)):
 
   `DROPLET_GUID=$(cf curl /v3/packages/$PACKAGE_GUID/droplets -X POST -d '{}' | tee /dev/tty | jq -r .guid)`
 
