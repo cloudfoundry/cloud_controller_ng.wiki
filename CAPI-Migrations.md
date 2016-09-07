@@ -5,6 +5,8 @@ Everything that is written for Cloud Controller needs to work for postgres and m
 <br><br><br>
 ## Risks in our Migrations
 
+## Rolling Deploys
+
 ### MYSQL Migrations are not wrapped in transactions
 
 If anything goes wrong, they will not rollback. [Here is an example](https://github.com/cloudfoundry/cloud_controller_ng/blob/master/db/migrations/20160802210551_add_salt_and_encrypt_buildpack.rb) of where that could be difficult to fix if the migration blew up in middle of everything. This is because mysql does not support DDL transactions, unlike postgres which does.
