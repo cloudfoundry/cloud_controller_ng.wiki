@@ -107,7 +107,7 @@ For example the values `[1, 1, null]` and `[1, 1, null]` are unique.
 Sorry. 
 
 
-### Different code for different dbs
+### Different code for different databases
 If you must do different things for mysql and postgres you can check the type with the following code. 
 
 ```ruby
