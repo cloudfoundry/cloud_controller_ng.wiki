@@ -40,7 +40,7 @@ Sorry.
 
 
 * Separate data changing migrations from schema changing migrations (DDL statements). 
-* Explicitly wrapping data changes in a transaction
+* Explicitly wrap data changes in a transaction
 * Avoiding big schema changes in a single migration since if one fails, the whole migration needs to be rolled back manually. Minute migration files are easier to roll back.
 
 
@@ -78,6 +78,9 @@ Sequel.migration do
 end
 ```
 
+
+In the below example, NOTHING will rollback if DB=mysql. The DDL action will cancel out any effects of a transaction.
+
 ```ruby
 
 
@@ -91,6 +94,8 @@ Sequel.migration do
   up do
 
     transaction do
+
+      # This looks like it is in a transaction, IT IS NOT
       VCAP::CloudController::Dog.each_with_index do |dog, i|
         dog.update(guid: "a"*(i+1))
       end
