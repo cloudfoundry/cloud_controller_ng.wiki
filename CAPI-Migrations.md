@@ -13,14 +13,8 @@ Everything that is written for Cloud Controller needs to work for postgres and m
 
 If anything goes wrong during a migration in mysql the db will not rollback. [Here is an example](https://github.com/cloudfoundry/cloud_controller_ng/blob/master/db/migrations/20160802210551_add_salt_and_encrypt_buildpack.rb) of a dangerous migration. If this migration blew up in the middle of running on mysql the db would have to be rolled back by hand. This is because [mysql does not support DDL transactions.](https://github.com/jeremyevans/sequel/blob/master/doc/migration.rdoc#errors-when-running-migrations).
 
-### Transactions in mysql are weird
 
-* Separate data changing migrations from schema changing migrations (DDL statements). 
-* Explicitly wrap data changes in a transaction
-* Avoiding big schema changes in a single migration since if one fails, the whole migration needs to be rolled back manually. Minute migration files are easier to roll back.
-
-
-### Transaction Examples for mysql
+### examples of why transactions in mysql are terrible
 
 ```ruby
 module VCAP::CloudController
@@ -42,7 +36,7 @@ Sequel.migration do
       dog.update(guid: "c"*(i+1))
     end
 
-    ## ONE transaction
+    ## ONE transaction for all updates
     transaction do
       VCAP::CloudController::Dog.each_with_index do |dog, i|
         dog.update(guid: "d"*(i+1))
@@ -71,6 +65,8 @@ Sequel.migration do
     transaction do
 
       # This looks like it is in a transaction, IT IS NOT
+      # When this migration errors nothing will be rolled back
+      # The guids will remain updated and the column `testing` will still exist
       VCAP::CloudController::Dog.each_with_index do |dog, i|
         dog.update(guid: "a"*(i+1))
       end
@@ -85,6 +81,13 @@ Sequel.migration do
   end
 end
 ```
+
+### Tips for dealing with transactions in mysql
+
+* Separate data changing migrations from schema changing migrations (DDL statements). 
+* Explicitly wrap data changes in a transaction
+* Avoiding big schema changes in a single migration since if one fails, the whole migration needs to be rolled back manually. Minute migration files are easier to roll back.
+
 
 ### Name all constraints
 
