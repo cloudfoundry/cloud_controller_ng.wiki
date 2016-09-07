@@ -1,12 +1,6 @@
 # Why?
 Everything that is written for Cloud Controller needs to work for postgres and mysql. 
 
-# Rolling Deploys
-
-# Risks in our Migrations
-
-# Good/Bad Migration examples
-
 # Migration Style Guide
 
 ### mysql migrations are not wrapped in transactions
@@ -14,7 +8,7 @@ Everything that is written for Cloud Controller needs to work for postgres and m
 If anything goes wrong during a migration in mysql the db will not rollback. [Here is an example](https://github.com/cloudfoundry/cloud_controller_ng/blob/master/db/migrations/20160802210551_add_salt_and_encrypt_buildpack.rb) of a dangerous migration. If this migration blew up in the middle of running on mysql the db would have to be rolled back by hand. This is because [mysql does not support DDL transactions](https://github.com/jeremyevans/sequel/blob/master/doc/migration.rdoc#errors-when-running-migrations).
 
 
-### examples of why transactions in mysql are terrible
+### Examples of why transactions in mysql are terrible
 
 ```ruby
 module VCAP::CloudController
@@ -114,5 +108,6 @@ If you must do different things for mysql and postgres you can check the type wi
 Sequel::Model.db.adapter_scheme == :postgres
 ```
 
-
+### Migrations must work with rolling deploys
+This means that all migrations must be backwards compatible (with some exceptions).
 
