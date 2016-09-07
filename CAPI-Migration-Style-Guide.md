@@ -76,7 +76,7 @@ Sequel.migration do
 end
 ```
 
-### Tips for dealing with transactions in mysql
+### How to deal with transactions in mysql
 
 * Separate data changing migrations from schema changing migrations (DDL statements). 
 * Explicitly wrap data changes in a transaction
