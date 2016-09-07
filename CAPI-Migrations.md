@@ -42,3 +42,66 @@ Sorry.
 * Separate data changing migrations from schema changing migrations (DDL statements). 
 * Explicitly wrapping data changes in a transaction
 * Avoiding big schema changes in a single migration since if one fails, the whole migration needs to be rolled back manually. Minute migration files are easier to roll back.
+
+
+
+## Transaction Examples for mysql
+
+```ruby
+module VCAP::CloudController
+  class Dog < Sequel::Model
+  end
+end
+
+Sequel.migration do
+  up do
+
+    ## NOT in transaction
+    alter_table :dogs do
+     add_column :testing, String
+    end
+
+
+    ## Each update is its own transaction
+    VCAP::CloudController::Dog.each_with_index do |dog, i|
+      dog.update(guid: "c"*(i+1))
+    end
+
+    ## ONE transaction
+    transaction do
+      VCAP::CloudController::Dog.each_with_index do |dog, i|
+        dog.update(guid: "d"*(i+1))
+      end
+    end
+
+  end
+end
+```
+
+```ruby
+
+
+module VCAP::CloudController
+  class Dog < Sequel::Model
+  end
+end
+
+
+Sequel.migration do
+  up do
+
+    transaction do
+      VCAP::CloudController::Dog.each_with_index do |dog, i|
+        dog.update(guid: "a"*(i+1))
+      end
+
+      alter_table :dogs do
+       add_column :testing, String
+      end
+
+      raise "wut"
+
+    end
+  end
+end
+```
