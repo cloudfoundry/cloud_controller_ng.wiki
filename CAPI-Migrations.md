@@ -48,7 +48,7 @@ end
 ```
 
 
-In the below example, NOTHING will rollback if DB=mysql. The DDL action will cancel out any effects of a transaction.
+In the below example, NOTHING will rollback if the database is mysql. The DDL action will cancel out any effects of a transaction.
 
 ```ruby
 
