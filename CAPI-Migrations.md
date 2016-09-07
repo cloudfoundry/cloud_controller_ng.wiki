@@ -5,9 +5,13 @@ Everything that is written for Cloud Controller needs to work for postgres and m
 <br><br><br>
 ## Risks in our Migrations
 
-### Migrations are not wrapped in transactions
+### MYSQL Migrations are not wrapped in transactions
 
-If anything goes wrong, they will not rollback. [Here is an example](https://github.com/cloudfoundry/cloud_controller_ng/blob/master/db/migrations/20160802210551_add_salt_and_encrypt_buildpack.rb) of where that could be difficult to fix if the migration blew up in middle of everything
+If anything goes wrong, they will not rollback. [Here is an example](https://github.com/cloudfoundry/cloud_controller_ng/blob/master/db/migrations/20160802210551_add_salt_and_encrypt_buildpack.rb) of where that could be difficult to fix if the migration blew up in middle of everything. This is because mysql does not support DDL transactions, unlike postgres which does.
+[Docs](https://github.com/jeremyevans/sequel/blob/master/doc/migration.rdoc#errors-when-running-migrations).
+
+
+
 
 ### 20160802210551_add_salt_and_encrypt_buildpack.rb
 
@@ -33,3 +37,8 @@ For example the values `[1, 1, null]` and `[1, 1, null]` are unique.
 
 ### Don't use postgres only features 
 Sorry.
+
+
+* Separate data changing migrations from schema changing migrations (DDL statements). 
+* Explicitly wrapping data changes in a transaction
+* Avoiding big schema changes in a single migration since if one fails, the whole migration needs to be rolled back manually. Minute migration files are easier to roll back.
