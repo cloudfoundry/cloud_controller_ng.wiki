@@ -104,7 +104,15 @@ For example the values `[1, 1, null]` and `[1, 1, null]` are unique.
 
 
 ### Don't use postgres only features 
-Sorry.
+Sorry. 
+
+
+### Different code for different dbs
+If you must do different things for mysql and postgres you can check the type with the following code. 
+
+```ruby
+Sequel::Model.db.adapter_scheme == :postgres
+```
 
 
 
