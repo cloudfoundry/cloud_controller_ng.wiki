@@ -1,66 +1,45 @@
-# Why?
-Everything that is written for Cloud Controller needs to work for postgres and mysql. 
-
-# Migration Style Guide
-
-### mysql migrations are not wrapped in transactions
-
-If anything goes wrong during a migration in mysql the db will not rollback. [Here is an example](https://github.com/cloudfoundry/cloud_controller_ng/blob/master/db/migrations/20160802210551_add_salt_and_encrypt_buildpack.rb) of a dangerous migration. If this migration blew up in the middle of running on mysql the db would have to be rolled back by hand. This is because [mysql does not support DDL transactions](https://github.com/jeremyevans/sequel/blob/master/doc/migration.rdoc#errors-when-running-migrations).
+# Overview
+Cloud Controller supports both MySQL and PostgreSQL databases. We need to make sure our migrations are compatible with each and are using common features in these database distributions. 
 
 
-### Examples of why transactions in mysql are terrible
+## Data Definition Language (DDL) statements in MySQL
+
+If a structure altering migration fails during a migration in MySQL, the migrator cannot rollback the change. The biggest implication of this behavior is that the Cloud Foundry operator has to manually revert the changes. [Here is an example](https://github.com/cloudfoundry/cloud_controller_ng/blob/master/db/migrations/20160802210551_add_salt_and_encrypt_buildpack.rb) of a migration that fails to rollback. This is MySQL's behavior for all DDL commands, including variants such as [MariaDB](https://mariadb.com/kb/en/mariadb/start-transaction/#ddl-statements).
+
+An exception in the example migration below will result in no rollbacks. This is especially concerning for migrations that touch multiple tables and change data.
 
 ```ruby
-module VCAP::CloudController
-  class Dog < Sequel::Model
-  end
-end
+# This migration will not run in a transaction
 
 Sequel.migration do
   up do
-
-    ## NOT in transaction
     alter_table :dogs do
      add_column :testing, String
     end
 
-
-    ## Each update is its own transaction
+    # Each update will be in its own transaction
     VCAP::CloudController::Dog.each_with_index do |dog, i|
       dog.update(guid: "c"*(i+1))
     end
 
-    ## ONE transaction for all updates
+    # Forces one transaction for all updates
     transaction do
       VCAP::CloudController::Dog.each_with_index do |dog, i|
         dog.update(guid: "d"*(i+1))
       end
     end
-
   end
 end
 ```
 
+In the example below, MySQL will not rollback any change before raise, including the data changes. The DDL action will cancel out any effects of a transaction. 
 
-In the below example, NOTHING will rollback if the database is mysql. The DDL action will cancel out any effects of a transaction.
+In the example below, an explicit transaction is forced with a DDL statement within. While MySQL logs as though the migration is running in the transaction, it does not rollback any changes including the updates to the `dogs` table. The database column continues to exist too.
 
 ```ruby
-
-
-module VCAP::CloudController
-  class Dog < Sequel::Model
-  end
-end
-
-
 Sequel.migration do
   up do
-
     transaction do
-
-      # This looks like it is in a transaction, IT IS NOT
-      # When this migration errors nothing will be rolled back
-      # The guids will remain updated and the column `testing` will still exist
       VCAP::CloudController::Dog.each_with_index do |dog, i|
         dog.update(guid: "a"*(i+1))
       end
@@ -69,45 +48,61 @@ Sequel.migration do
        add_column :testing, String
       end
 
-      raise "wut"
-
+      raise "Forced error"
     end
   end
 end
 ```
 
-### How to deal with transactions in mysql
+### Strategies to deal with transactions in MySQL
 
-* Separate data changing migrations from schema changing migrations (DDL statements). 
-* Explicitly wrap data changes in a transaction that does not include DDL statements.
-* Avoiding big schema changes in a single migration since if one fails, the whole migration needs to be rolled back manually. Minute migration files are easier to roll back.
+* Separate data changing migrations from schema changing DDL statements. 
+* Explicitly wrap data changes in a transaction that does not include DDL statements. Avoid inclusion of DDL in that transaction.
+* Avoid extensive schema changes in a single migration. If any single change fails, the whole migration needs to be rolled back manually. Atomic migration files are easier to roll back.
 
+Let’s rewrite the examples above keeping the listed strategies in mind:
 
-### Name all constraints
+```ruby
+Sequel.migration do
+  up do
+    alter_table :dogs do
+     add_column :testing, String
+    end
+  end
+end
 
-If you don't, mysql and postgres will default to different constraint names, this makes it more difficult to edit the constraints in the future. 
+Sequel.migration do
+	up do
+    # Forces one transaction for all updates
+    transaction do
+      VCAP::CloudController::Dog.each_with_index do |dog, i|
+        dog.update(guid: "d"*(i+1))
+      end
+    end
+  end
+end
+```
+
+## Name all constraints
+
+If you don't, MySQL and PostgreSQL will default to different constraint names, this makes it more difficult to edit the constraints in the future. 
 
 - [Example](https://github.com/cloudfoundry/cloud_controller_ng/blob/master/db/migrations/20160817214144_space_isolation_segment_association.rb)
 - [Docs for uniqueness validations](http://sequel.jeremyevans.net/rdoc/files/doc/schema_modification_rdoc.html#label-Column+options)
 - [Docs for foreign keys](http://sequel.jeremyevans.net/rdoc/files/doc/schema_modification_rdoc.html#label-Column+options)
 
-### Uniqueness constraints with null 
+## Uniqueness constraints with `null` 
 
-If you write a uniqueness constraint where any of the values can be `null`, remember that `null != null`.
-For example the values `[1, 1, null]` and `[1, 1, null]` are unique. 
-
-
-### Don't use postgres only features 
-Sorry. 
+If you write a uniqueness constraint where any of the values can be `null`, remember that `null != null`. For example the values `[1, 1, null]` and `[1, 1, null]` are unique. 
 
 
-### Different code for different databases
-If you must do different things for mysql and postgres you can check the type with the following code. 
+## Different code for different databases
+If you must do different things for mysql and postgres you can check the type like this: 
 
 ```ruby
 Sequel::Model.db.adapter_scheme == :postgres
 ```
 
-### Migrations must work with rolling deploys
+## Migrations must work with rolling deploys
 This means that all migrations must be backwards compatible (with some exceptions).
 
