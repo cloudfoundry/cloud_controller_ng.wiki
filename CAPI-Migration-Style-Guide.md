@@ -79,7 +79,7 @@ end
 ### How to deal with transactions in mysql
 
 * Separate data changing migrations from schema changing migrations (DDL statements). 
-* Explicitly wrap data changes in a transaction
+* Explicitly wrap data changes in a transaction that does not include DDL statements.
 * Avoiding big schema changes in a single migration since if one fails, the whole migration needs to be rolled back manually. Minute migration files are easier to roll back.
 
 
