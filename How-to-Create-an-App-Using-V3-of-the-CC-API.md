@@ -17,7 +17,7 @@
   ```
   APP_GUID=$(cf curl /v3/apps -X POST -d '{"name":"'$APP_NAME'",
     "relationships": {"space": {"guid": "'$SPACE_GUID'"} },
-    "lifecycle": { "type": "buildpack", "data": { "stack": "cflinuxfs2", "buildpack": "ruby_buildpack"} }' | tee /dev/tty | jq -r .guid)
+    "lifecycle": { "type": "buildpack", "data": { "stack": "cflinuxfs2", "buildpacks": ["ruby_buildpack"]} }' | tee /dev/tty | jq -r .guid)
   ```
   
   ```
