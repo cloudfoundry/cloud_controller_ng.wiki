@@ -33,6 +33,10 @@ Action objects contain most of the business logic and typically implement user-f
 
 The presenter object handle rendering the response for the user’s request. It implements a `to_hash` method that when supplied to the render method in ActionController, results in rendering JSON. 
 
+## Models
+
+Models that are only exposed on the v3 api have very few responsibilities. They model associations between resources, provide convenience methods for accessing their data, and have basic validation to detect invalid states. 
+
 # TBD
 * Code examples
 * Compositions (& Diagrams) of Objects
