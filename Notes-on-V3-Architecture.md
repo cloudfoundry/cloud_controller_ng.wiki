@@ -1,3 +1,5 @@
+This article is about code design/ architecture for the v3 API. For API design, see [the API styleguide](https://github.com/cloudfoundry/cc-api-v3-style-guide).
+
 # Preamble
 
 The v2 API was architected to allow rapid generation of API endpoints by a small, dedicated team of developers. Now that Cloud Controller is a mature, open-source project with hundreds of contributors throughout the world, these architectural decisions have resulted in a few issues:
