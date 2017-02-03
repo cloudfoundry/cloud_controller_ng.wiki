@@ -43,7 +43,7 @@ Controllers should coordinate between other objects, but contain little to no lo
 
 # Composition Diagram
 
-![Architecture](http://imgur.com/a/jj007)
+![Architecture](http://i.imgur.com/4BDTBKn.png)
 
 # TBD
 * Code examples
