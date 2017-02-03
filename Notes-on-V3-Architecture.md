@@ -37,6 +37,13 @@ The presenter object handle rendering the response for the user’s request. It 
 
 Models that are only exposed on the v3 api have very few responsibilities. They model associations between resources, provide convenience methods for accessing their data, and have basic validation to detect invalid states. 
 
+## Controllers
+
+Controllers should coordinate between other objects, but contain little to no logic of their own.
+
+# Composition Diagram
+
+![Architecture](http://imgur.com/a/jj007)
+
 # TBD
 * Code examples
-* Compositions (& Diagrams) of Objects
