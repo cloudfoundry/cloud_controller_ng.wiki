@@ -1,3 +1,7 @@
+# Mini Push
+
+Resource matching can timeout and block app pushing (for example pushing apps with lots of files with a degraded blobstore). The following script will let you push an app without resource matching.
+
 ```shell
 # Usage
 # =========
