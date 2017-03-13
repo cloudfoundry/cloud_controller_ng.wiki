@@ -1,8 +1,5 @@
-## Overview (Outdated)
+## Overview
 The Cloud Foundry V2 family of APIs follow RESTful principles.
-The primary goal of the V2 API is to support the new entities in
-the Team Edition release, and to address the shortcomings of the V1 in terms
-features and consistency.
 
 The specific high-level goals are as follows:
 
@@ -21,9 +18,6 @@ Authentication
 --------------
 
 Authentication is performed by providing a UAA Token in the _Authorization_ HTTP header.
-
-**TBD:** insert snippet from Dale about the responses if the Token isn't provided,
-or if is invalid, expired, etc.
 
 Versioning
 ----------
@@ -66,9 +60,7 @@ The following attributes are contained in the `metadata` section:
 The attributes for new FooBar are specified in a JSON-encoded request body.
 
 A successful `POST` results in HTTP 201 with the `Location`
-header set to the URL of the newly created resource.  The API endpoint should
-return the Etag HTTP header for later use by the client
-in support of opportunistic concurrency.
+header set to the URL of the newly created resource.
 
 The attributes for the FooBar are returned in a JSON-encoded response body.
 
@@ -77,10 +69,7 @@ The attributes for the FooBar are returned in a JSON-encoded response body.
 `GET /v2/foo_bars/:guid` returns the attributes for a specific
 FooBar.
 
-A successful `GET` results in HTTP 200.  The API endpoint should set the
-Etag HTTP header for later use in opportunistic concurrency.
-
-The attributes for the FooBar are returned in a JSON-encoded response body.
+A successful `GET` results in HTTP 200. The attributes for the FooBar are returned in a JSON-encoded response body.
 
 ### Listing Resources
 
@@ -193,10 +182,6 @@ Of course, everything in the URL must be encoded (e.g. `;` is actually `%3B`).
 
 `DELETE /v2/foo_bars/:guid` deletes a specific FooBar.
 
-The caller may specify the `If-Match` HTTP header to enable opportunistic
-concurrency.  This is not required.  If there is an opportunistic concurrency
-failure, the API endpoint should return HTTP 412.
-
 A successful `DELETE` operation results in a 204.
 
 ### Updating Resources
@@ -238,11 +223,7 @@ in a resource with the following attributes
 }
 ```
 
-A successful `PUT` results in HTTP 200.
-
-The caller may specify the `If-Match` HTTP header to enable opportunistic
-concurrency.  This is not required.  If there is an opportunistic concurrency
-failure, the API endpoint should return HTTP 412.
+A successful `PUT` results in HTTP 201.
 
 The attributes for the updated FooBar are returned in a JSON-encoded response body.
 
@@ -273,7 +254,7 @@ the associated Baz (other attributes omitted)
 
 Setting an n-to-one association is done during the initial `POST` for the
 resource or during an update via `PUT`.  The caller only specifies the id,
-not the url.  For example, to update change the Baz associated with the FooBar
+not the url.  For example, to update the Baz associated with the FooBar
 in the example above, the caller could issue a
 `PUT /v2/FooBar/:guid` with a body of `{ "baz_guid": 10 }`.  To disassociate
 the resources, set the id to `null`.
@@ -282,7 +263,6 @@ the resources, set the id to `null`.
 
 #### Reading N-to-Many Associations
 
-N-to-many relationships may be
 N-to-Many relationships are indicated by a url attribute for the other
 collection of resources.  For example, if a FooBaz has multiple Bars, a
 `GET /v2/FooBaz/:id` will return the following attribute (other
@@ -294,15 +274,13 @@ attributes omitted)
 }
 ```
 
-The URL will initiated a paginated response.
-
 #### Setting N-to-Many Associations
 
-Setting an n-to-many association is done during the initial `POST` for the
-resource, during an update via `PUT`.
+Setting an n-to-many association is done either during the initial `POST` for the
+resource, or during an update via `PUT`.
 
-To create the association during a `POST` or to edit it with a `PUT`, supply a
-an array of ids.  For example, in the FooBaz has multiple Bars example
+To create the association during a `POST` or to edit it with a `PUT`, supply
+an array of ids.  For example, in the FooBaz example
 above, a caller could issue a `POST /v2/foo_baz` with a body of `{ "bar_guid": [1,
 5, 10]}` to make an initial association of the new FooBaz with Bars with ids 1,
 5 and 10 (other attributes omitted).  Similarly, a `PUT` will update the
@@ -313,26 +291,18 @@ entire list had to be provided every time.
 
 A `PUT /v2/foo_baz/1/bars/2` will add bar with id 2 to foobaz with id 1.
 
-A `DELETE /v2/foo_baz/1/bars/2` will remove bar with id 2 to from foobaz with
+A `DELETE /v2/foo_baz/1/bars/2` will remove bar with id 2 from foobaz with
 id 1.
-
-Batching incremental updates may be supported in the future.
-To control how the list of ids are added to the collection, supply the
-following query parameter `collection-method=add`, `collection-method=replace`, or
-`collection-method=delete`.  If the collection-method is not supplied,
-it defaults to replace.  NOTE: this is a future design note.
-collection-method is not currently supported.
-
 
 ### Inlining Relationships
 
 There are common Cloud Foundry use cases that would require a relatively high
-number of API calls if the relation URLs have to be fetched when traversing a
-set of resources, e.g. when performing the calls necessary to satisfy a `vmc
+number of API calls if the relation URLs had to be fetched when traversing a
+set of resources, e.g. when performing the calls necessary to satisfy a `cf
 apps` command line call.  In these cases, the caller intends to walk the entire
 tree of relationships.
 
-To inline relationships, the caller may specify a `inline-relations-depth` query
+To inline relationships, the caller may specify an `inline-relations-depth` query
 parameter for a `GET` request.  A value of 0 results in the default behavior of
 not inlining any of the relations and only URLs as described above are
 returned.  A value of N > 0 results in the direct expansion of relations
@@ -379,7 +349,7 @@ Specifying `inline-releations-depth` > 1 should not result in an circular
 expansion of resources.  For example, if there is a bidirectional relationship
 between two resources, e.g. an Organization has many Users and a User is a
 member of many Organizations, then the response to `GET
-/v2/organizations/:id?inline-releations-depth=10`
+/v2/organizations/:id?inline-relations-depth=10`
 should not expand the Organizations a User belongs to.  Doing so would result
 in an expansion loop.  The User expansion should provide a `organizations_url`
 instead.~~
