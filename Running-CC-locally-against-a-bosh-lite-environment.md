@@ -13,4 +13,4 @@ There are a number of scripts provided to enable and disable this setup:
 
 `run-local-cc.sh` - will run a local CC
 
-These scripts all assume there is a `config/bosh-lite.yml` file that is properly configured.  This file will need maintained as we make changes to CC configuration. 
+These scripts all assume there is a `config/bosh-lite.yml` file that is properly configured.  This file will need to be maintained as we make changes to CC configuration. 
