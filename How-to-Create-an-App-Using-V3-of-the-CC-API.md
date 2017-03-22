@@ -8,22 +8,10 @@
 
 1. Create an empty app ([docs](http://v3-apidocs.cloudfoundry.org/version/release-candidate/index.html#create-an-app)):
 
-  Choose one of the following methods of creating the app for defaults, custom buildpack / stack, or docker application.
+  Here is the most common way:
 
   ```
-  APP_GUID=$(cf curl /v3/apps -X POST -d '{"name":"'$APP_NAME'","relationships": {"space": {"guid": "'$SPACE_GUID'"} } }' | tee /dev/tty | jq -r .guid)
-  ```
-
-  ```
-  APP_GUID=$(cf curl /v3/apps -X POST -d '{"name":"'$APP_NAME'",
-    "relationships": {"space": {"guid": "'$SPACE_GUID'"} },
-    "lifecycle": { "type": "buildpack", "data": { "stack": "cflinuxfs2", "buildpacks": ["ruby_buildpack"]} }' | tee /dev/tty | jq -r .guid)
-  ```
-  
-  ```
-  APP_GUID=$(cf curl /v3/apps -X POST -d '{"name":"'$APP_NAME'",
-    "relationships": {"space": {"guid": "'$SPACE_GUID'"} },
-    "lifecycle": { "type": "docker", "data": {} } }' | tee /dev/tty | jq -r .guid)
+  APP_GUID=$(cf curl /v3/apps -X POST -d "{\"name\": \"${APP_NAME}\", \"relationships\": {\"space\": {\"data\": {\"guid\": \"${SPACE_GUID}\"}}}}" | tee /dev/tty | jq -r .guid)
   ```
 
 1. Create an empty package for the app ([docs](http://v3-apidocs.cloudfoundry.org/version/release-candidate/index.html#create-a-package)):
