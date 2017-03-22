@@ -17,18 +17,9 @@
 1. Create an empty package for the app ([docs](http://v3-apidocs.cloudfoundry.org/version/release-candidate/index.html#create-a-package)):
 
   ```
-  PACKAGE_GUID=$(cf curl /v3/apps/$APP_GUID/packages -X POST -d '{"type":"bits"}' | tee /dev/tty | jq -r .guid)
-  ```
-  
-  ```
-  DOCKER_IMAGE=registry/image:latest
-  PACKAGE_GUID=$(cf curl /v3/apps/$APP_GUID/packages -X POST -d '{"type":"docker",
-    "data": {
-    "image": "'$DOCKER_IMAGE'" 
-  }}' | tee /dev/tty | jq -r .guid)
+  PACKAGE_GUID=$(cf curl /v3/packages -X POST -d "{\"type\":\"bits\", \"relationships\": {\"app\": {\"data\": {\"guid\": \"$APP_GUID\"}}}}" | tee /dev/tty | jq -r .guid)
   ```
 
-  Note: The output of this command includes your new package's GUID  
   Note: Other package types are also supported. See documentation for Create a Package.
 
 1. If your package is type buildpack, create a ZIP file of your application:
@@ -39,7 +30,9 @@
 
 1. If your package is type buildpack, upload your bits to your new package ([docs](http://v3-apidocs.cloudfoundry.org/version/release-candidate/index.html#upload-package-bits)):
 
-  ``curl $CF_API_ENDPOINT/v3/packages/$PACKAGE_GUID/upload -F bits=@"my-app.zip" -H "Authorization: `cf oauth-token | grep bearer`"``
+  ```
+  curl $CF_API_ENDPOINT/v3/packages/$PACKAGE_GUID/upload -F bits=@"my-app.zip" -H "Authorization: `cf oauth-token | grep bearer`"
+  ```
 
 1. Stage your package and create a droplet ([docs](http://v3-apidocs.cloudfoundry.org/version/release-candidate/index.html#stage-a-package)):
 
@@ -49,7 +42,9 @@
 
 1. Assign your droplet to your app ([docs](http://v3-apidocs.cloudfoundry.org/version/release-candidate/index.html#set-current-droplet-for-an-app)):
 
-  `cf curl /v3/apps/$APP_GUID/droplets/current -X PUT -d '{"droplet_guid": "'$DROPLET_GUID'"}'`
+  ```
+  cf curl /v3/apps/$APP_GUID/droplets/current -X PUT -d "{\"droplet_guid\": \"$DROPLET_GUID\"}"
+  ```
 
 1. Create a route:
 
