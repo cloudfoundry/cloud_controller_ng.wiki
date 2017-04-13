@@ -34,17 +34,23 @@
   curl $CF_API_ENDPOINT/v3/packages/$PACKAGE_GUID/upload -F bits=@"my-app.zip" -H "Authorization: `cf oauth-token | grep bearer`"
   ```
 
-1. Stage your package and create a droplet ([docs](http://v3-apidocs.cloudfoundry.org/version/release-candidate/index.html#stage-a-package)):
+1. Stage your package and create a build ([docs](http://v3-apidocs.cloudfoundry.org/version/release-candidate/index.html#create-a-build)):
 
-  `DROPLET_GUID=$(cf curl /v3/packages/$PACKAGE_GUID/droplets -X POST -d '{}' | tee /dev/tty | jq -r .guid)`
+  `BUILD_GUID=$(cf curl /v3/builds -X POST -d '{ "package" : { "guid" : "'$PACKAGE_GUID'" } }' | tee /dev/tty | jq -r .guid)`
 
-  Note: The output of this command includes your new droplet's GUID
+  Note: The output of this command includes your new build's GUID
 
-1. Assign your droplet to your app ([docs](http://v3-apidocs.cloudfoundry.org/version/release-candidate/index.html#set-current-droplet-for-an-app)):
+1. Wait for the state of the new build to reach `STAGED`:
 
-  ```
-  cf curl /v3/apps/$APP_GUID/droplets/current -X PUT -d "{\"droplet_guid\": \"$DROPLET_GUID\"}"
-  ```
+  `watch cf curl /v3/builds/$BUILD_GUID`
+
+1. Get the droplet corresponding to the staged build:
+
+  `DROPLET_GUID=$(cf curl /v3/builds/$BUILD_GUID | jq -r '.droplet.guid')` # XXX VERIFY
+
+1. Assign the droplet to the app:
+
+  `cf curl /v3/apps/$APP_GUID/relationships/current_droplet -X PATCH -d '{"data": {"guid": "'$DROPLET_GUID'"}}'`
 
 1. Create a route:
 
