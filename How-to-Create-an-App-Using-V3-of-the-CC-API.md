@@ -36,7 +36,9 @@
 
 1. Stage your package and create a build ([docs](http://v3-apidocs.cloudfoundry.org/version/release-candidate/index.html#create-a-build)):
 
-  `BUILD_GUID=$(cf curl /v3/builds -X POST -d '{ "package" : { "guid" : "'$PACKAGE_GUID'" } }' | tee /dev/tty | jq -r .guid)`
+  ```
+  BUILD_GUID=$(cf curl /v3/builds -X POST -d '{ "package" : { "guid" : "'$PACKAGE_GUID'" } }' | tee /dev/tty | jq -r .guid)
+  ```
 
   Note: The output of this command includes your new build's GUID
 
@@ -46,7 +48,7 @@
 
 1. Get the droplet corresponding to the staged build:
 
-  `DROPLET_GUID=$(cf curl /v3/builds/$BUILD_GUID | jq -r '.droplet.guid')` # XXX VERIFY
+  `DROPLET_GUID=$(cf curl /v3/builds/$BUILD_GUID | jq -r '.droplet.guid')`
 
 1. Assign the droplet to the app:
 
