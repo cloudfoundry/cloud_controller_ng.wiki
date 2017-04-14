@@ -30,7 +30,7 @@
 
 1. Stage your package and create a build ([docs](http://v3-apidocs.cloudfoundry.org/version/release-candidate/index.html#create-a-build)):
 
-  `BUILD_GUID=$(cf curl /v3/builds -X POST -d '{ "package" : { "guid" : "'$PACKAGE_GUID'" } }' | tee /dev/tty | jq -r .guid)`
+  `BUILD_GUID=$(cf curl /v3/builds -X POST -d "{ \"package\" : { \"guid\" : \"$PACKAGE_GUID\" } }" | tee /dev/tty | jq -r .guid)`
 
   Note: The output of this command includes your new build's GUID
 
@@ -44,7 +44,7 @@
 
 1. Assign the droplet to the app:
 
-  `cf curl /v3/apps/$APP_GUID/relationships/current_droplet -X PATCH -d '{"data": {"guid": "'$DROPLET_GUID'"}}'`
+  `cf curl /v3/apps/$APP_GUID/relationships/current_droplet -X PATCH -d "{\"data\": {\"guid\": \"$DROPLET_GUID\"}}"`
 
 1. Create a route:
 
@@ -55,11 +55,11 @@
 
 1. Map the route to your app ([docs](http://v3-apidocs.cloudfoundry.org/version/release-candidate/index.html#create-a-route-mapping)):
 
-  `cf curl /v3/route_mappings -X POST -d '{"relationships": {"route": {"guid": "'$ROUTE_GUID'"}, "app": {"guid": "'$APP_GUID'"} } }'`
+  `cf curl /v3/route_mappings -X POST -d "{\"relationships\": {\"route\": {\"guid\": \"$ROUTE_GUID\"}, \"app\": {\"guid\": \"$APP_GUID\"} } }"`
 
 1. Start your app ([docs](http://v3-apidocs.cloudfoundry.org/version/release-candidate/index.html#start-an-app)):
 
   `cf curl /v3/apps/$APP_GUID/start -X PUT`
 
-1. Visit your app at the new route to confirm that it is up
-  ```
+1. Visit your app at the new route to confirm that it is up. You might need to wait a minute or two for it to be running after the previous `start` command.
+  
