@@ -1,7 +1,7 @@
 1. Find the GUID of your space and set an APP_NAME:
 
   ```
-  CF_API_ENDPOINT=$(cf api | grep "API endpoint" | awk '{print $3}')
+  CF_API_ENDPOINT=$(cf api | grep "api endpoint" | awk '{print $3}')
   SPACE_GUID=$(cf space `cf target | tail -n 1 | awk '{print $2}'` --guid)
   APP_NAME=[your-app-name]
   ```
@@ -26,7 +26,7 @@
 
 1. If your package is type buildpack, upload your bits to your new package ([docs](http://v3-apidocs.cloudfoundry.org/version/release-candidate/index.html#upload-package-bits)):
 
-  `curl $CF_API_ENDPOINT/v3/packages/$PACKAGE_GUID/upload -F bits=@"my-app.zip" -H "Authorization: $(cf oauth-token | grep bearer)"`
+  `curl -k $CF_API_ENDPOINT/v3/packages/$PACKAGE_GUID/upload -F bits=@"my-app.zip" -H "Authorization: $(cf oauth-token | grep bearer)"`
 
 1. Stage your package and create a build ([docs](http://v3-apidocs.cloudfoundry.org/version/release-candidate/index.html#create-a-build)):
 
