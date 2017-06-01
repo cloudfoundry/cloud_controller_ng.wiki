@@ -84,6 +84,8 @@ This command will spin up a bosh-lite as a Virtualbox VM on your local workstati
 ```bash
 # alias from sprout-capi
 recreate_gosh_lite
+cd ~/workspace/capi-env-pool/vbox/
+# direnv will show help text to deploy a CF
 ```
 
 ### Using the CF CLI
