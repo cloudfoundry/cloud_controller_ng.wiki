@@ -66,20 +66,25 @@ be rspec spec/
 
 ### Getting a bosh-lite
 
-https://github.com/cloudfoundry/bosh-lite#install-bosh-lite
+#### Preferred - Claim a bosh-lite from GCP pool
 
-#### Deploying CF to bosh-lite
+The following command will claim a bosh-lite from a pool on GCP and print help text showing how to interact with that bosh-lite and deploy CF.
 
-```
-bash
-cd ~/workspace/cf-release
-./scripts/generate-bosh-lite-dev-manifest
-qnd-deploy
-# qnd-deploy is aliased to 
-#'bosh -n cleanup && bosh create release --force && bosh -n upload release && bosh -n deploy'
+```bash
+# alias from sprout-capi
+claim_bosh_lite
+# when finished
+unclaim_bosh_lite <ENV_NAME>
 ```
 
-If you have run sprout-capi, you have the [recreate_bosh_lite](https://github.com/cloudfoundry/sprout-capi/blob/master/capi/templates/default/bash_it/custom/recreate_bosh_lite.bash) script available to you. Running this script will destroy any bosh-lite that is currently running (and all data in its Cloud Foundry) and spin up a brand new one for you.
+#### Alternatively - Use Virtualbox on your workstation
+
+This command will spin up a bosh-lite as a Virtualbox VM on your local workstation. We've had stability issues with Virtualbox in the past, so the GCP approach is preferred.
+
+```bash
+# alias from sprout-capi
+recreate_gosh_lite
+```
 
 ### Using the CF CLI
 
