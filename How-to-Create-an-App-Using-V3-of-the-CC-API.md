@@ -10,11 +10,11 @@
 
   Here is the most common way:
 
-  `APP_GUID=$(cf curl /v3/apps -X POST -d "{\"name\": \"${APP_NAME}\", \"relationships\": {\"space\": {\"data\": {\"guid\": \"${SPACE_GUID}\"}}}}" | tee /dev/tty | jq -r .guid)`
+  `APP_GUID=$(cf curl /v3/apps -X POST -d $(printf '{"name": "%s", "relationships": {"space": {"data": {"guid": "%s"}}}}' "$APP_NAME" "$SPACE_GUID") | tee /dev/tty | jq -r .guid)`
 
 1. Create an empty package for the app ([docs](http://v3-apidocs.cloudfoundry.org/version/release-candidate/index.html#create-a-package)):
 
-  `PACKAGE_GUID=$(cf curl /v3/packages -X POST -d "{\"type\":\"bits\", \"relationships\": {\"app\": {\"data\": {\"guid\": \"$APP_GUID\"}}}}" | tee /dev/tty | jq -r .guid)`
+  `PACKAGE_GUID=$(cf curl /v3/packages -X POST -d $(printf '{"type":"bits", "relationships": {"app": {"data": {"guid": "%s"}}}}' "$APP_GUID") | tee /dev/tty | jq -r .guid)`
 
   Note: Other package types are also supported. See documentation for Create a Package.
 
@@ -26,11 +26,11 @@
 
 1. If your package is type buildpack, upload your bits to your new package ([docs](http://v3-apidocs.cloudfoundry.org/version/release-candidate/index.html#upload-package-bits)):
 
-  `curl -k $CF_API_ENDPOINT/v3/packages/$PACKAGE_GUID/upload -F bits=@"my-app.zip" -H "Authorization: $(cf oauth-token | grep bearer)"`
+  `curl -k "$CF_API_ENDPOINT/v3/packages/$PACKAGE_GUID/upload" -F bits=@"my-app.zip" -H "Authorization: $(cf oauth-token | grep bearer)"`
 
 1. Stage your package and create a build ([docs](http://v3-apidocs.cloudfoundry.org/version/release-candidate/index.html#create-a-build)):
 
-  `BUILD_GUID=$(cf curl /v3/builds -X POST -d "{ \"package\" : { \"guid\" : \"$PACKAGE_GUID\" } }" | tee /dev/tty | jq -r .guid)`
+  `BUILD_GUID=$(cf curl /v3/builds -X POST -d $(printf '{ "package": { "guid": "%s" }}' "$PACKAGE_GUID") | tee /dev/tty | jq -r .guid)`
 
   Note: The output of this command includes your new build's GUID
 
@@ -44,7 +44,7 @@
 
 1. Assign the droplet to the app:
 
-  `cf curl /v3/apps/$APP_GUID/relationships/current_droplet -X PATCH -d "{\"data\": {\"guid\": \"$DROPLET_GUID\"}}"`
+  `cf curl /v3/apps/$APP_GUID/relationships/current_droplet -X PATCH -d $(printf '{"data": {"guid": "%s"}}' "$DROPLET_GUID")`
 
 1. Create a route:
 
@@ -55,7 +55,7 @@
 
 1. Map the route to your app ([docs](http://v3-apidocs.cloudfoundry.org/version/release-candidate/index.html#create-a-route-mapping)):
 
-  `cf curl /v3/route_mappings -X POST -d "{\"relationships\": {\"route\": {\"guid\": \"$ROUTE_GUID\"}, \"app\": {\"guid\": \"$APP_GUID\"} } }"`
+  `cf curl /v3/route_mappings -X POST -d $(printf '{"relationships": {"route": {"guid": "%s"}, "app": {"guid": "%s"} } }' "$ROUTE_GUID" "$APP_GUID")
 
 1. Start your app ([docs](http://v3-apidocs.cloudfoundry.org/version/release-candidate/index.html#start-an-app)):
 
