@@ -10,11 +10,15 @@
 
   Here is the most common way:
 
-  `APP_GUID=$(cf curl /v3/apps -X POST -d $(printf '{"name": "%s", "relationships": {"space": {"data": {"guid": "%s"}}}}' "$APP_NAME" "$SPACE_GUID") | tee /dev/tty | jq -r .guid)`
+  `APP_GUID=$(cf curl /v3/apps -X POST -d "$(printf '{"name": "%s", "relationships": {"space": {"data": {"guid": "%s"}}}}' "$APP_NAME" "$SPACE_GUID")" | tee /dev/tty | jq -r .guid)`
+
+  To also provide environment variables:
+
+  `APP_GUID=$(cf curl /v3/apps -X POST -d "$(printf '{"name": "%s", "relationships": {"space": {"data": {"guid": "%s"}}}, "environment_variables": { "GOPACKAGENAME": "go-online"} }' "$APP_NAME" "$SPACE_GUID")" | tee /dev/tty | jq -r .guid)`
 
 1. Create an empty package for the app ([docs](http://v3-apidocs.cloudfoundry.org/version/release-candidate/index.html#create-a-package)):
 
-  `PACKAGE_GUID=$(cf curl /v3/packages -X POST -d $(printf '{"type":"bits", "relationships": {"app": {"data": {"guid": "%s"}}}}' "$APP_GUID") | tee /dev/tty | jq -r .guid)`
+  `PACKAGE_GUID=$(cf curl /v3/packages -X POST -d "$(printf '{"type":"bits", "relationships": {"app": {"data": {"guid": "%s"}}}}' "$APP_GUID")" | tee /dev/tty | jq -r .guid)`
 
   Note: Other package types are also supported. See documentation for Create a Package.
 
@@ -30,9 +34,14 @@
 
 1. Stage your package and create a build ([docs](http://v3-apidocs.cloudfoundry.org/version/release-candidate/index.html#create-a-build)):
 
-  `BUILD_GUID=$(cf curl /v3/builds -X POST -d $(printf '{ "package": { "guid": "%s" }}' "$PACKAGE_GUID") | tee /dev/tty | jq -r .guid)`
+  `BUILD_GUID=$(cf curl /v3/builds -X POST -d "$(printf '{ "package": { "guid": "%s" }}' "$PACKAGE_GUID")" | tee /dev/tty | jq -r .guid)`
 
   Note: The output of this command includes your new build's GUID
+
+  To specify buildpacks in the above command, use a command like this:
+
+  `BUILD_GUID=$(cf curl /v3/builds -X POST -d "$(printf '{ "package": { "guid": "%s" }, "lifecycle": { "type": "buildpack", "data": { "buildpacks": ["ruby_buildpack", "go_buildpack"] } } }' "$PACKAGE_GUID")" | tee /dev/tty | jq -r .guid)`
+
 
 1. Wait for the state of the new build to reach `STAGED`:
 
@@ -44,7 +53,7 @@
 
 1. Assign the droplet to the app:
 
-  `cf curl /v3/apps/$APP_GUID/relationships/current_droplet -X PATCH -d $(printf '{"data": {"guid": "%s"}}' "$DROPLET_GUID")`
+  `cf curl /v3/apps/$APP_GUID/relationships/current_droplet -X PATCH -d "$(printf '{"data": {"guid": "%s"}}' "$DROPLET_GUID")"`
 
 1. Create a route:
 
