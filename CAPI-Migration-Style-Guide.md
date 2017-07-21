@@ -103,6 +103,10 @@ If you must do different things for mysql and postgres you can check the type li
 Sequel::Model.db.adapter_scheme == :postgres
 ```
 
+### Always specify a size for a string (and don't use `text`)
+
+
+
 ## Migrations must work with rolling deploys
 
 Cloud Foundry deployments with multiple API instances will run migrations when the first instance is updated. As a result, the previous version of the API code will be running against the new migrations until the deploy has finished. This means that all migrations must be backwards compatible in order to prevent API downtime during the deploy.
