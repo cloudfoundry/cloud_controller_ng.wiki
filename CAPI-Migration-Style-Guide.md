@@ -14,7 +14,7 @@ An exception in the example migration below will result in no rollbacks. This is
 Sequel.migration do
   up do
     alter_table :dogs do
-     add_column :testing, String
+     add_column :testing, String, size: 255
     end
 
     # Each update will be in its own transaction
@@ -45,7 +45,7 @@ Sequel.migration do
       end
 
       alter_table :dogs do
-       add_column :testing, String
+       add_column :testing, String, size: 255
       end
 
       raise "Forced error"
@@ -66,7 +66,7 @@ Let’s rewrite the examples above keeping the listed strategies in mind:
 Sequel.migration do
   up do
     alter_table :dogs do
-     add_column :testing, String
+     add_column :testing, String, size: 255
     end
   end
 end
