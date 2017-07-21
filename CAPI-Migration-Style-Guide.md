@@ -103,8 +103,16 @@ If you must do different things for mysql and postgres you can check the type li
 Sequel::Model.db.adapter_scheme == :postgres
 ```
 
-### Always specify a size for a string (and don't use `text`)
+## Always specify a size for a string (and don't use `text`)
 
+Postgres and MySQL have different size limits on String and TEXT fields
+
+* MySQL: `String` is `varchar(255)`, `String, text: true` has a max size of 16_000 for UTF8 encoded DBs
+
+* Postgres: `String` and `String, text: true` are `TEXT` and has a max size of ~1GB
+
+To ensure customers can migrate data across the two databases (and others in the future) without
+running into problems, a maximum size should always be specified. As of 2017-07-30, a rubocop linter enforces this.
 
 
 ## Migrations must work with rolling deploys
