@@ -68,7 +68,7 @@
 
 1. Start your app ([docs](http://v3-apidocs.cloudfoundry.org/version/release-candidate/index.html#start-an-app)):
 
-  `cf curl /v3/apps/$APP_GUID/start -X PUT`
+  `cf curl /v3/apps/$APP_GUID/actions/start -X POST`
 
 1. Visit your app at the new route to confirm that it is up. You might need to wait a minute or two for it to be running after the previous `start` command.
   
