@@ -1,7 +1,7 @@
 1. Find the GUID of your space and set an APP_NAME:
 
   ```
-  CF_API_ENDPOINT=$(cf api | grep "api endpoint" | awk '{print $3}')
+  CF_API_ENDPOINT=$(cf api | grep -i "api endpoint" | awk '{print $3}')
   SPACE_GUID=$(cf space `cf target | tail -n 1 | awk '{print $2}'` --guid)
   APP_NAME=[your-app-name]
   ```
