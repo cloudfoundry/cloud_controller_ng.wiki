@@ -1,3 +1,5 @@
+*Disclaimer: This wiki talks about DEAs, but we no longer support DEAs. The examples in this doc are outdated, but we are not going to update them because we are looking into potentially moving off of EventMachine now that we don't need to use it. https://www.pivotaltracker.com/story/show/148164693*
+
 ## What is EventMachine?
 
 EventMachine is a gem that allows us to handle large number of concurrent requests.  
