@@ -35,8 +35,7 @@
 1. cf target -o org -s space1
 1. service="$(cf service fs1 --guid)"
 1. space2="$(cf space space2 --guid)"
-1. `cf curl -X POST /v3/service_instances/$service/relationships/shared_spaces \ 
--d '{"data": [ { "guid": "'$space2'" } ] }'`
+1. `cf curl -X POST /v3/service_instances/$service/relationships/shared_spaces -d '{"data": [ { "guid": "'$space2'" } ] }'`
 
 ### Verify Shared Behavior
 
