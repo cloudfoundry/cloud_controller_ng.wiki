@@ -17,7 +17,7 @@
 
 ### Deploy Broker and Create Service
 
-1. `ruby setup-service-broker.rb async-broker TARGET.capi.land`
+1. `ruby setup-new-broker.rb async-broker TARGET.capi.land`
 1. cf marketplace to get service name FSNAME
 1. cf cs FSNAME fake-plan fs1
 
