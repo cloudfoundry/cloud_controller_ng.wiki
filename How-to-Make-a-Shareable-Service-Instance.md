@@ -42,3 +42,7 @@
 1. cf auth joe joe
 1. cf target -o org -s space2
 1. cf service fs1 should give details on service `fs1`
+
+### Unshare a Service Instance
+
+1. cf curl -X DELETE /v3/service_instances/$service/relationships/shared_spaces/$(cf space TARGET_SPACE --guid)
