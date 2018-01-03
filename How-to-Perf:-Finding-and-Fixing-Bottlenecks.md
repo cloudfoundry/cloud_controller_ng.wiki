@@ -6,7 +6,7 @@
 
 1. Turn on mysql logging in the CC and restart
 
-1. Construct scripts that hit the endpoint with `hey`
+1. Construct scripts that hit the endpoint with `hey`. If `hey` isn't on your machine install it with `go get -u github.com/rakyll/hey`.
 
 1. Observe pre-fix times issued by database, and log average and 90%-ile
 times by `hey`
