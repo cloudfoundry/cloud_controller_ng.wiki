@@ -12,7 +12,7 @@
 
   `APP_GUID=$(cf curl /v3/apps -X POST -d "$(printf '{"name": "%s", "relationships": {"space": {"data": {"guid": "%s"}}}}' "$APP_NAME" "$SPACE_GUID")" | tee /dev/tty | jq -r .guid)`
 
-  To also provide environment variables:
+  To also provide environment variables (**especially if you're building a go app**):
 
   `APP_GUID=$(cf curl /v3/apps -X POST -d "$(printf '{"name": "%s", "relationships": {"space": {"data": {"guid": "%s"}}}, "environment_variables": { "GOPACKAGENAME": "go-online"} }' "$APP_NAME" "$SPACE_GUID")" | tee /dev/tty | jq -r .guid)`
 
@@ -46,6 +46,8 @@
 1. Wait for the state of the new build to reach `STAGED`:
 
   `watch cf curl /v3/builds/$BUILD_GUID`
+
+**If staging fails and you're trying to push a go app, go back to the part where you're POSTing the app and see the part on environment variables.**
 
 1. Get the droplet corresponding to the staged build:
 
