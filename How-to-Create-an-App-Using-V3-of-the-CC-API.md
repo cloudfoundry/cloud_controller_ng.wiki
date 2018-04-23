@@ -42,6 +42,10 @@
 
   `BUILD_GUID=$(cf curl /v3/builds -X POST -d "$(printf '{ "package": { "guid": "%s" }, "lifecycle": { "type": "buildpack", "data": { "buildpacks": ["ruby_buildpack", "go_buildpack"] } } }' "$PACKAGE_GUID")" | tee /dev/tty | jq -r .guid)`
 
+Alternative: to push the go URL buildpack instead of the admin buildpack:
+
+  `BUILD_GUID=$(cf curl /v3/builds -X POST -d "$(printf '{ "package": { "guid": "%s" }, "lifecycle": { "type": "buildpack", "data": { "buildpacks": ["ruby_buildpack", "https://github.com/cloudfoundry/go-buildpack.git"] } } }' "$PACKAGE_GUID")" | tee /dev/tty | jq -r .guid)`
+
 
 1. Wait for the state of the new build to reach `STAGED`:
 
