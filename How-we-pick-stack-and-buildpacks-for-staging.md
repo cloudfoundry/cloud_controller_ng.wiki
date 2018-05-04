@@ -2,28 +2,28 @@
 **End result is that buildpacks and stack get saved on lifecycle on the app in the DB**
 ### [V3AppsController](https://github.com/cloudfoundry/cloud_controller_ng/blob/3aaa4db0ad696adee94c47cddfbea387dac10e00/app/controllers/v3/apps_controller.rb#L62-L65)
 * AppLifeCycleProvider chooses docker vs buildpacks [here](https://github.com/cloudfoundry/cloud_controller_ng/blob/173954d8ed2d2b9624d074ba2b277f7bd47c8432/lib/cloud_controller/diego/lifecycles/app_lifecycle_provider.rb#L7-L10)
-* Creates an AppLifecycle
+* Creates an lifecycle (AppBuildpackLifecle) and passes it to AppCreate to be saved in DB.
 
 ### [AppBuildpackLifecycle](https://github.com/cloudfoundry/cloud_controller_ng/blob/e240d78925b9dbc32868ab5811ce43e7de7eb900/lib/cloud_controller/diego/lifecycles/app_buildpack_lifecycle.rb#L8-L25)
 * Given a message with requested buildpacks, fetches and validates them
-* Stores the lifecycle on the app in the database.
 * If no stack was requested, [store the default stack on the app](https://github.com/cloudfoundry/cloud_controller_ng/blob/e240d78925b9dbc32868ab5811ce43e7de7eb900/lib/cloud_controller/diego/lifecycles/app_buildpack_lifecycle.rb#L59-L63)
 
 #### [BuildpackLifecycleFetcher](https://github.com/cloudfoundry/cloud_controller_ng/blob/cb6f830b8ec882a17c7be9c652fb457d3ffebdf8/app/fetchers/buildpack_lifecycle_fetcher.rb#L13-L19)
 * Finds the stack in DB
 * Fetches the requested buildpacks from the DB
+* Some buildpacks aren't found in the DB because they are github urls or nonexistent.
 * Preserves requested buildpack order
 * Allow matching buildpacks on 'nil' unknown stacks and exact stack matches.
 * Maps to BuildpackInfos
 
 #### [BuildpackLifecycleDataValidator](https://github.com/cloudfoundry/cloud_controller_ng/blob/63bee2b14507841dbf3181bf83f83597932f7003/lib/cloud_controller/diego/lifecycles/buildpack_lifecycle_data_validator.rb#L13-L18)
-* Validates the combination of buildpacks and stacks. 
+* Validates the combination of buildpacks and stacks.
 
-## Staging / Creating a build
 ### [BuildpackInfos](https://github.com/cloudfoundry/cloud_controller_ng/blob/4e850d050bb7af09f279b56ba6c66af63fe2d35c/lib/cloud_controller/diego/lifecycles/buildpack_info.rb#L8-L10)
 * Small class
 * Primary responsibility is to set `buildpack_url` for git buildpacks
 
+## Staging / Creating a build
 ### [V3BuildsControllers](https://github.com/cloudfoundry/cloud_controller_ng/blob/955b5e1a8454f671fae3f1f7ec8d0455557e666c/app/controllers/v3/builds_controller.rb#L27)
 * basic validation happens via [BuildpackLifecycleDataMessage](https://github.com/cloudfoundry/cloud_controller_ng/blob/8b014d41994498b3c01cffacd5bba2f1aebc9287/app/messages/buildpack_lifecycle_data_message.rb)
 * Chooses BuildpackLifecycle or DockerLifecycle using the LifecycleProvider
