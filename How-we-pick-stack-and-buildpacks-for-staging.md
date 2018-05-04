@@ -19,5 +19,17 @@
 * These two fields are calculated using the LifecycleProtocol
 
 ### [LifecycleProtocol]
-(https://github.com/cloudfoundry/cloud_controller_ng/blob/33ac98d965cab782591e23aa1f12bd4cab777415/lib/cloud_controller/diego/buildpack/lifecycle_protocol.rb#L29-L30)
-* Responsibility: Docker strategy vs Buildpacks strategy
+(https://github.com/cloudfoundry/cloud_controller_ng/blob/33ac98d965cab782591e23aa1f12bd4cab777415/lib/cloud_controller/diego/lifecycle_protocol.rb#L5)
+* Responsibility: Separate Docker from Buildpacks
+
+### [BuildpacksLifecycleProtocol](https://github.com/cloudfoundry/cloud_controller_ng/blob/33ac98d965cab782591e23aa1f12bd4cab777415/lib/cloud_controller/diego/buildpack/lifecycle_protocol.rb#L29-L30)
+* Responsibility:
+* The stack comes from `staging_details`
+* The buildpacks are calculated using `staging_details` and BuildpackEntryGenerator
+
+### [BuildpackEntryGenerator](https://github.com/cloudfoundry/cloud_controller_ng/blob/33ac98d965cab782591e23aa1f12bd4cab777415/lib/cloud_controller/diego/buildpack/buildpack_entry_generator.rb#L10-L21)
+* Handles user-specified buildpacks vs autodetection
+* For autodetection, return all the admin buildpacks.
+* For user-defined buildpacks, adds `skip_detect` field and return those.
+
+
