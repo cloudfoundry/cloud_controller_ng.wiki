@@ -19,7 +19,7 @@
 #### [BuildpackLifecycleDataValidator](https://github.com/cloudfoundry/cloud_controller_ng/blob/63bee2b14507841dbf3181bf83f83597932f7003/lib/cloud_controller/diego/lifecycles/buildpack_lifecycle_data_validator.rb#L13-L18)
 * Validates the combination of buildpacks and stacks.
 
-### [BuildpackInfos](https://github.com/cloudfoundry/cloud_controller_ng/blob/4e850d050bb7af09f279b56ba6c66af63fe2d35c/lib/cloud_controller/diego/lifecycles/buildpack_info.rb#L8-L10)
+#### [BuildpackInfos](https://github.com/cloudfoundry/cloud_controller_ng/blob/4e850d050bb7af09f279b56ba6c66af63fe2d35c/lib/cloud_controller/diego/lifecycles/buildpack_info.rb#L8-L10)
 * Small class
 * Primary responsibility is to set `buildpack_url` for git buildpacks
 
