@@ -25,9 +25,10 @@
 
 #### Saving in DB
 * Lifecycle data is actually saved in `buildpack_lifecycle_data` and `buildpack_lifecycle_buildpacks` tables.
-* BuildpackLifecycleData has a buildpack field, but it's for legacy use.
-* Normally, BuildpackLifecycleData is linked to either an app or a build & droplet. The buildpack_lifecycle_data has many `buildpack_lifecycle_buildpacks`.
+* [BuildpackLifecycleData](https://github.com/cloudfoundry/cloud_controller_ng/blob/master/app/models/runtime/buildpack_lifecycle_data_model.rb) has a buildpack field, but it's for legacy use.
+* Normally, BuildpackLifecycleData is linked to either an app or a build & droplet. The buildpack_lifecycle_data has many [BuildpackLifecycleBuildpacks](https://github.com/cloudfoundry/cloud_controller_ng/blob/33ac98d965cab782591e23aa1f12bd4cab777415/app/models/runtime/buildpack_lifecycle_buildpack_model.rb#L22-L30).
 * Additional validation on these models.
+
 **End result is that buildpacks and stack get saved on lifecycle on the app in the DB**
 
 ## Staging / Creating a build
