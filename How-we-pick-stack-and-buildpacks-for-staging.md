@@ -1,7 +1,7 @@
 ### [V3BuildsControllers](https://github.com/cloudfoundry/cloud_controller_ng/blob/955b5e1a8454f671fae3f1f7ec8d0455557e666c/app/controllers/v3/builds_controller.rb#L27)
 * basic validation happens via [BuildpackLifecycleDataMessage](https://github.com/cloudfoundry/cloud_controller_ng/blob/8b014d41994498b3c01cffacd5bba2f1aebc9287/app/messages/buildpack_lifecycle_data_message.rb)
-* calls BuildCreate
-* Uses the [LifecycleProvider](https://github.com/cloudfoundry/cloud_controller_ng/blob/173954d8ed2d2b9624d074ba2b277f7bd47c8432/lib/cloud_controller/diego/lifecycles/lifecycle_provider.rb#L8-L9) to determine buildpack or docker and delegate to [BuildpackLifecycle](https://github.com/cloudfoundry/cloud_controller_ng/blob/33ac98d965cab782591e23aa1f12bd4cab777415/lib/cloud_controller/diego/lifecycles/buildpack_lifecycle.rb#L13-L15)
+* Chooses BuildpackLifecycle or DockerLifecycle using the [LifecycleProvider](https://github.com/cloudfoundry/cloud_controller_ng/blob/173954d8ed2d2b9624d074ba2b277f7bd47c8432/lib/cloud_controller/diego/lifecycles/lifecycle_provider.rb#L8-L9
+[BuildpackLifecycle](https://github.com/cloudfoundry/cloud_controller_ng/blob/33ac98d965cab782591e23aa1f12bd4cab777415/lib/cloud_controller/diego/lifecycles/buildpack_lifecycle.rb#L13-L15)
 * LifecycleProvider chooses the 
 * Calls Buildcreate with the `lifecycle`
 
