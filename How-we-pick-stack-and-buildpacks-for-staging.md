@@ -1,8 +1,10 @@
-### Controllers call BuildCreate
+### [V3BuildsControllers](https://github.com/cloudfoundry/cloud_controller_ng/blob/955b5e1a8454f671fae3f1f7ec8d0455557e666c/app/controllers/v3/builds_controller.rb#L27)
+* basic validation happens via [BuildpackLifecycleDataMessage](https://github.com/cloudfoundry/cloud_controller_ng/blob/8b014d41994498b3c01cffacd5bba2f1aebc9287/app/messages/buildpack_lifecycle_data_message.rb)
+* calls BuildCreate
 
 ### [BuildCreate action](https://github.com/cloudfoundry/cloud_controller_ng/blob/33ac98d965cab782591e23aa1f12bd4cab777415/app/actions/build_create.rb#L71)
 
-* Calculates `staging_details` from the package and lifecycle, although this has a lot of other information(memory, disk, environment variables, etc). Does not contain buildpacks or stack.
+* Calculates `staging_details` from the package and lifecycle, although this has a lot of other information(memory, disk, environment variables, etc).
 * Calls the Stager with the `staging_details`
 
 ### [Stager](https://github.com/cloudfoundry/cloud_controller_ng/blob/33ac98d965cab782591e23aa1f12bd4cab777415/lib/cloud_controller/diego/stager.rb#L9)
@@ -18,8 +20,7 @@
 * Buildpacks are passed in the `action`
 * These two fields are calculated using the LifecycleProtocol
 
-### [LifecycleProtocol]
-(https://github.com/cloudfoundry/cloud_controller_ng/blob/33ac98d965cab782591e23aa1f12bd4cab777415/lib/cloud_controller/diego/lifecycle_protocol.rb#L5)
+### [LifecycleProtocol](https://github.com/cloudfoundry/cloud_controller_ng/blob/33ac98d965cab782591e23aa1f12bd4cab777415/lib/cloud_controller/diego/lifecycle_protocol.rb#L5)
 * Responsibility: Separate Docker from Buildpacks
 
 ### [BuildpacksLifecycleProtocol](https://github.com/cloudfoundry/cloud_controller_ng/blob/33ac98d965cab782591e23aa1f12bd4cab777415/lib/cloud_controller/diego/buildpack/lifecycle_protocol.rb#L29-L30)
