@@ -3,11 +3,11 @@
 * AppLifeCycleProvider chooses docker vs buildpacks [here](https://github.com/cloudfoundry/cloud_controller_ng/blob/173954d8ed2d2b9624d074ba2b277f7bd47c8432/lib/cloud_controller/diego/lifecycles/app_lifecycle_provider.rb#L7-L10)
 * Creates an AppLifecycle
 
-###[AppBuildpackLifecycle](https://github.com/cloudfoundry/cloud_controller_ng/blob/e240d78925b9dbc32868ab5811ce43e7de7eb900/lib/cloud_controller/diego/lifecycles/app_buildpack_lifecycle.rb#L8-L25)
+### [AppBuildpackLifecycle](https://github.com/cloudfoundry/cloud_controller_ng/blob/e240d78925b9dbc32868ab5811ce43e7de7eb900/lib/cloud_controller/diego/lifecycles/app_buildpack_lifecycle.rb#L8-L25)
 * Given a message with requested buildpacks, fetches and validates them
 * Stores the lifecycle on the app in the database.
 
-###[BuildpackLifecycleFetcher](https://github.com/cloudfoundry/cloud_controller_ng/blob/cb6f830b8ec882a17c7be9c652fb457d3ffebdf8/app/fetchers/buildpack_lifecycle_fetcher.rb#L13-L19)
+### [BuildpackLifecycleFetcher](https://github.com/cloudfoundry/cloud_controller_ng/blob/cb6f830b8ec882a17c7be9c652fb457d3ffebdf8/app/fetchers/buildpack_lifecycle_fetcher.rb#L13-L19)
 * Finds the stack in DB
 * Fetches the requested buildpacks from the DB
 * Preserves requested buildpack order
