@@ -3,6 +3,7 @@
 ### [V3AppsController](https://github.com/cloudfoundry/cloud_controller_ng/blob/3aaa4db0ad696adee94c47cddfbea387dac10e00/app/controllers/v3/apps_controller.rb#L62-L65)
 * AppLifeCycleProvider chooses docker vs buildpacks [here](https://github.com/cloudfoundry/cloud_controller_ng/blob/173954d8ed2d2b9624d074ba2b277f7bd47c8432/lib/cloud_controller/diego/lifecycles/app_lifecycle_provider.rb#L7-L10)
 * Creates an lifecycle (AppBuildpackLifecle) and passes it to AppCreate to be saved in DB.
+* Lifecycle data is actually saved in `buildpack_lifecycle_data` and `buildpack_lifecycle_buildpacks` tables.
 
 ### [AppBuildpackLifecycle](https://github.com/cloudfoundry/cloud_controller_ng/blob/e240d78925b9dbc32868ab5811ce43e7de7eb900/lib/cloud_controller/diego/lifecycles/app_buildpack_lifecycle.rb#L8-L25)
 * Given a message with requested buildpacks, fetches and validates them
