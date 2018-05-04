@@ -7,7 +7,7 @@
 ### [AppBuildpackLifecycle](https://github.com/cloudfoundry/cloud_controller_ng/blob/e240d78925b9dbc32868ab5811ce43e7de7eb900/lib/cloud_controller/diego/lifecycles/app_buildpack_lifecycle.rb#L8-L25)
 * Given a message with requested buildpacks, fetches and validates them
 * Stores the lifecycle on the app in the database.
-* If no stack was requested, [store the default stack on the app] (https://github.com/cloudfoundry/cloud_controller_ng/blob/e240d78925b9dbc32868ab5811ce43e7de7eb900/lib/cloud_controller/diego/lifecycles/app_buildpack_lifecycle.rb#L59-L63)
+* If no stack was requested, [store the default stack on the app](https://github.com/cloudfoundry/cloud_controller_ng/blob/e240d78925b9dbc32868ab5811ce43e7de7eb900/lib/cloud_controller/diego/lifecycles/app_buildpack_lifecycle.rb#L59-L63)
 
 #### [BuildpackLifecycleFetcher](https://github.com/cloudfoundry/cloud_controller_ng/blob/cb6f830b8ec882a17c7be9c652fb457d3ffebdf8/app/fetchers/buildpack_lifecycle_fetcher.rb#L13-L19)
 * Finds the stack in DB
