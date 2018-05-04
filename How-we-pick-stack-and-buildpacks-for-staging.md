@@ -14,7 +14,8 @@
 * Allow matching buildpacks on 'nil' unknown stacks and exact stack matches.
 * Maps to BuildpackInfos
 
-## [BuildpackInfos](https://github.com/cloudfoundry/cloud_controller_ng/blob/4e850d050bb7af09f279b56ba6c66af63fe2d35c/lib/cloud_controller/diego/lifecycles/buildpack_info.rb#L8-L10)
+## Staging / Creating a build
+### [BuildpackInfos](https://github.com/cloudfoundry/cloud_controller_ng/blob/4e850d050bb7af09f279b56ba6c66af63fe2d35c/lib/cloud_controller/diego/lifecycles/buildpack_info.rb#L8-L10)
 * Small class
 * Primary responsibility is to set `buildpack_url` for git buildpacks
 
