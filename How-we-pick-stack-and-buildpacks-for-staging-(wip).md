@@ -1,5 +1,5 @@
 ## Saving Lifecycle on the App
-**End result is that buildpacks and stack get saved on lifecycle on the app in the DB**
+
 ### [V3AppsController](https://github.com/cloudfoundry/cloud_controller_ng/blob/3aaa4db0ad696adee94c47cddfbea387dac10e00/app/controllers/v3/apps_controller.rb#L62-L65)
 * AppLifeCycleProvider chooses docker vs buildpacks [here](https://github.com/cloudfoundry/cloud_controller_ng/blob/173954d8ed2d2b9624d074ba2b277f7bd47c8432/lib/cloud_controller/diego/lifecycles/app_lifecycle_provider.rb#L7-L10)
 * Creates an lifecycle (AppBuildpackLifecle) and passes it to AppCreate to be saved in DB.
@@ -23,20 +23,22 @@
 * Small class
 * Primary responsibility is to set `buildpack_url` for git buildpacks
 
+**End result is that buildpacks and stack get saved on lifecycle on the app in the DB**
+
 ## Staging / Creating a build
 ### [V3BuildsControllers](https://github.com/cloudfoundry/cloud_controller_ng/blob/955b5e1a8454f671fae3f1f7ec8d0455557e666c/app/controllers/v3/builds_controller.rb#L27-L39)
-* basic validation happens via [BuildpackLifecycleDataMessage](https://github.com/cloudfoundry/cloud_controller_ng/blob/8b014d41994498b3c01cffacd5bba2f1aebc9287/app/messages/buildpack_lifecycle_data_message.rb)
+* basic string validation is in [BuildpackLifecycleDataMessage](https://github.com/cloudfoundry/cloud_controller_ng/blob/8b014d41994498b3c01cffacd5bba2f1aebc9287/app/messages/buildpack_lifecycle_data_message.rb)
 * LifecycleProvider switches between buildpacks and docker similar to AppLifecycleProvider [here](https://github.com/cloudfoundry/cloud_controller_ng/blob/173954d8ed2d2b9624d074ba2b277f7bd47c8432/lib/cloud_controller/diego/lifecycles/lifecycle_provider.rb#L8-L9)
-* Calls Buildcreate with the BuildpackLifecycle `lifecycle` which is created with LifecycleProvider
+* Calls Buildcreate with `lifecycle`
 
-#### [LifecycleProvider]
-
-#### [BuildpackLifecycle](https://github.com/cloudfoundry/cloud_controller_ng/blob/33ac98d965cab782591e23aa1f12bd4cab777415/lib/cloud_controller/diego/lifecycles/buildpack_lifecycle.rb#L13-L15)
-* Creates a lifecycle from message (similar to AppBuildPackLifecycle)
+### [BuildpackLifecycle](https://github.com/cloudfoundry/cloud_controller_ng/blob/33ac98d965cab782591e23aa1f12bd4cab777415/lib/cloud_controller/diego/lifecycles/buildpack_lifecycle.rb#L13-L15)
+* Similar to AppBuildPackLifecycle (creates lifecycle from a message object)
+* Key difference: buildpacks and stack can be requested on the message on stage request, or fall back to the what is saved on the app's lifecycle. 
 
 ### [BuildCreate action](https://github.com/cloudfoundry/cloud_controller_ng/blob/33ac98d965cab782591e23aa1f12bd4cab777415/app/actions/build_create.rb#L71)
 
-* Calculates `staging_details` from the package and lifecycle, although this has a lot of other information(memory, disk, environment variables, etc).
+* Calculates `staging_details` from the package (along with memory, disk, environment variables, etc).
+* `lifecycle` is nested on the `staging_details`.
 * Calls the Stager with the `staging_details`
 
 ### [Stager](https://github.com/cloudfoundry/cloud_controller_ng/blob/33ac98d965cab782591e23aa1f12bd4cab777415/lib/cloud_controller/diego/stager.rb#L9)
@@ -50,10 +52,7 @@
 * Responsibility: Defines all the fields to pass to Diego
 * The stack is called `root_fs`
 * Buildpacks are passed in the `action`
-* These two fields are calculated using the LifecycleProtocol
-
-### [LifecycleProtocol](https://github.com/cloudfoundry/cloud_controller_ng/blob/33ac98d965cab782591e23aa1f12bd4cab777415/lib/cloud_controller/diego/lifecycle_protocol.rb#L5)
-* Responsibility: Separate Docker from Buildpacks
+* These two fields are calculated using the LifecycleProtocol, which then chooses BuildpacksLifecycleProtocol
 
 ### [BuildpacksLifecycleProtocol](https://github.com/cloudfoundry/cloud_controller_ng/blob/33ac98d965cab782591e23aa1f12bd4cab777415/lib/cloud_controller/diego/buildpack/lifecycle_protocol.rb#L29-L30)
 * Responsibility:
@@ -64,5 +63,8 @@
 * Handles user-specified buildpacks vs autodetection
 * For autodetection, return all the admin buildpacks.
 * For user-defined buildpacks, adds `skip_detect` field and return those.
+
+### [StagingActionBuilder](https://github.com/cloudfoundry/cloud_controller_ng/blob/eeea28651edf08b9201d48f8adfd84225d4e1f5d/lib/cloud_controller/diego/buildpack/staging_action_builder.rb#L102)
+* Translates arguments into download actions and stage action commands 
 
 
