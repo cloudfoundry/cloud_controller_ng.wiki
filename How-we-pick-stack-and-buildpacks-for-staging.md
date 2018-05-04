@@ -3,7 +3,6 @@
 ### [V3AppsController](https://github.com/cloudfoundry/cloud_controller_ng/blob/3aaa4db0ad696adee94c47cddfbea387dac10e00/app/controllers/v3/apps_controller.rb#L62-L65)
 * AppLifeCycleProvider chooses docker vs buildpacks [here](https://github.com/cloudfoundry/cloud_controller_ng/blob/173954d8ed2d2b9624d074ba2b277f7bd47c8432/lib/cloud_controller/diego/lifecycles/app_lifecycle_provider.rb#L7-L10)
 * Creates an lifecycle (AppBuildpackLifecle) and passes it to AppCreate to be saved in DB.
-* Lifecycle data is actually saved in `buildpack_lifecycle_data` and `buildpack_lifecycle_buildpacks` tables.
 
 ### [AppBuildpackLifecycle](https://github.com/cloudfoundry/cloud_controller_ng/blob/e240d78925b9dbc32868ab5811ce43e7de7eb900/lib/cloud_controller/diego/lifecycles/app_buildpack_lifecycle.rb#L8-L25)
 * Given a message with requested buildpacks, fetches and validates them
@@ -24,6 +23,11 @@
 * Small class
 * Primary responsibility is to set `buildpack_url` for git buildpacks
 
+#### Saving in DB
+* Lifecycle data is actually saved in `buildpack_lifecycle_data` and `buildpack_lifecycle_buildpacks` tables.
+* BuildpackLifecycleData has a buildpack field, but it's for legacy use.
+* Normally, BuildpackLifecycleData is linked to either an app or a build & droplet. The buildpack_lifecycle_data has many `buildpack_lifecycle_buildpacks`.
+* Additional validation on these models.
 **End result is that buildpacks and stack get saved on lifecycle on the app in the DB**
 
 ## Staging / Creating a build
