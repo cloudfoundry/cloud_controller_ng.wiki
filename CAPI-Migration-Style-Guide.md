@@ -1,6 +1,12 @@
 # Overview
 Cloud Controller supports both MySQL and PostgreSQL databases. We need to make sure our migrations are compatible with each and are using common features in these database distributions. 
 
+## Minimal Schema Changes in Migrations
+
+**Avoid extensive schema changes in a single migration**
+  1. If any single change fails, the whole migration needs to be rolled back manually. Atomic migration files are easier to roll back.
+  1. Each migration is run in a database `synchronize` call. On [an issue](https://github.com/jeremyevans/sequel/issues/1084) filed with Sequel where the filer encountered a deadlock, Jeremy Evans wrote: "You shouldn't be calling Sequel.synchronize around an expensive operation like that, it should only be used to protect access to a data structure that can be accessed by multiple threads simultaneously."
+  1. MySQL DDLs cannot rollback
 
 ## Data Definition Language (DDL) statements in MySQL
 
@@ -58,7 +64,6 @@ end
 
 * Separate data changing migrations from schema changing DDL statements. 
 * Explicitly wrap data changes in a transaction that does not include DDL statements. Avoid inclusion of DDL in that transaction.
-* Avoid extensive schema changes in a single migration. If any single change fails, the whole migration needs to be rolled back manually. Atomic migration files are easier to roll back.
 
 Let’s rewrite the examples above keeping the listed strategies in mind:
 
