@@ -31,6 +31,8 @@
 
     watch cf curl /v3/builds/$BUILD_GUID
 
+    ```
+
 1. Get the new package's droplet and associate it with the app:
 
     At some point the build should be `STAGED`. If it's `FAILED` or still staging after an unreasonable amount of time, you have a problem more severe than trying to ZDT-update an app. Otherwise, stop `watch` and continue:
@@ -39,6 +41,7 @@
     DROPLET_GUID=$(cf curl /v3/builds/$BUILD_GUID | jq -r '.droplet.guid')
 
     cf curl /v3/apps/$APP_GUID/relationships/current_droplet -X PATCH -d "$(printf '{"data": {"guid": "%s"}}' "$DROPLET_GUID")"
+
     ```
 
 1. Finally, create a deployment for the app with the new droplet:
