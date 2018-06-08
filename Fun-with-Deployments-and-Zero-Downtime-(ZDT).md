@@ -12,7 +12,7 @@
 
 1. Modify the code in a simple way
 
-1. Referring to [How to Create an App Using V3 of the CC API](https://github.com/cloudfoundry/cloud_controller_ng/wiki/How-to-Create-an-App-Using-V3-of-the-CC-API):
+1. Stage a new package. (These commands come from [How to Create an App Using V3 of the CC API](https://github.com/cloudfoundry/cloud_controller_ng/wiki/How-to-Create-an-App-Using-V3-of-the-CC-API)):
 
     ```
     CF_API_ENDPOINT=$(cf api | grep -i "api endpoint" | awk '{print $3}')
@@ -29,8 +29,13 @@
 
     BUILD_GUID=$(cf curl /v3/builds -X POST -d "$(printf '{ "package": { "guid": "%s" }}' "$PACKAGE_GUID")" | tee /dev/tty | jq -r .guid)
 
-    watch cf curl /v3/builds/$BUILD_GUID # stop when it's STAGED or FAILED
+    watch cf curl /v3/builds/$BUILD_GUID
 
+1. Get the new package's droplet and associate it with the app:
+
+    At some point the build should be `STAGED`. If it's `FAILED` or still staging after an unreasonable amount of time, you have a problem more severe than trying to ZDT-update an app. Otherwise, stop `watch` and continue:
+
+    ```
     DROPLET_GUID=$(cf curl /v3/builds/$BUILD_GUID | jq -r '.droplet.guid')
 
     cf curl /v3/apps/$APP_GUID/relationships/current_droplet -X PATCH -d "$(printf '{"data": {"guid": "%s"}}' "$DROPLET_GUID")"
