@@ -8,7 +8,7 @@
 
 ## To make ZDT happen:
 
-1. First, `cf v3-push -i N ` an app (like `dora` with N maybe 4 or 5)
+1. First, `cf v3-push APP && cf v3-scale APP -i N ` an app (like `APP`=`dora` and `N` maybe 4 or 5)
 
 1. Modify the code in a simple way
 
