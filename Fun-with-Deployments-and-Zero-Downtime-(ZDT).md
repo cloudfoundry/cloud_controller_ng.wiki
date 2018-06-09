@@ -48,9 +48,15 @@
 
     ```
     cf curl /v3/deployments -d "$(printf '{ "relationships":{ "app": { "data": { "guid": "%s" }}}' $APP_GUID)"
+    
     ```
 
 1. Repeatedly hit the app and verify that the output contains an ever-increasing proportion of the new output until the old output completely disappears and the webish process instances increase and then drop away so you're back to **N** `web` instances.
+
+   ```
+   for x in {1..10000}; do curl dora.${CF_API_ENDPOINT#*.} ; sleep 0.5 ; end
+   
+   ```
 
     
 
