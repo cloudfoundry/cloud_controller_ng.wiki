@@ -58,7 +58,7 @@
     
     ```
 
-## Verifying the v2 app doesn't blik
+## Verifying the v2 app doesn't blink
 
 1. Add a `sleep 60` to the updater with log statements
 
