@@ -58,6 +58,16 @@
     
     ```
 
+## Verifying the v2 app doesn't blik
+
+1. Add a `sleep 60` to the updater with log statements
+
+1. Tail logs in one window
+
+1. When prompted, run commands like
+
+    `cf curl /v2/apps/[APP_GUID]
+
     
 
 
