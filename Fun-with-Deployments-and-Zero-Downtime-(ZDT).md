@@ -32,7 +32,9 @@
 
     BUILD_GUID=$(cf curl /v3/builds -X POST -d "$(printf '{ "package": { "guid": "%s" }}' "$PACKAGE_GUID")" | tee /dev/tty | jq -r .guid)
 
-    watch cf curl /v3/builds/$BUILD_GUID
+    \# Wait for staging to complete
+    
+     while : ; do state=$(cf curl /v3/builds/$BUILD_GUID | tee /dev/tty | jq -r .state); if [ "$state" != "STAGING" ] ; then break; fi; sleep 2 ; done
 
     ```
 
