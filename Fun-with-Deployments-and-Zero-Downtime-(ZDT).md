@@ -25,7 +25,8 @@
 
     curl -k "$CF_API_ENDPOINT/v3/packages/$PACKAGE_GUID/upload" -F bits=@"my-app-v2.zip" -H "Authorization: $(cf oauth-token | grep bearer)"
 
-    sleep 15
+    \# Wait for the package to go from PROCESSING_UPLOAD to READY
+    while : ; do state=$(cf curl /v3/packages/$PACKAGE_GUID | tee /dev/tty | jq -r .state) ; if [ "$state" == "READY" ] ; then break; fi; sleep 5 ; done
 
     rm my-app-v2.zip  # clean up after yaself
 
