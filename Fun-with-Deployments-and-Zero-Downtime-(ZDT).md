@@ -15,6 +15,9 @@
 1. Stage a new package. (These commands come from [How to Create an App Using V3 of the CC API](https://github.com/cloudfoundry/cloud_controller_ng/wiki/How-to-Create-an-App-Using-V3-of-the-CC-API)):
 
     ```
+    echo -n "Press return when you're sure the dora code has been changed: "
+    read x
+
     CF_API_ENDPOINT=$(cf api | grep -i "api endpoint" | awk '{print $3}')
 
     APP_GUID=$(cf v3-app dora --guid  2>/dev/null)
