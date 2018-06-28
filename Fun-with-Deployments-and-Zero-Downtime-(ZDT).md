@@ -10,13 +10,13 @@
 
 1. First, `cf v3-push APP && cf v3-scale APP -i N ` an app (like `APP`=`dora` and `N` maybe 4 or 5)
 
-1. Modify the code in a simple way
+1. Modify the code in a simple way. The script here assumes there's a line in the code of the form
+   `Hi I'm Dora #<NUM>` and increments the number on each run.
 
 1. Stage a new package. (These commands come from [How to Create an App Using V3 of the CC API](https://github.com/cloudfoundry/cloud_controller_ng/wiki/How-to-Create-an-App-Using-V3-of-the-CC-API)):
 
     ```
-    echo -n "Press return when you're sure the dora code has been changed: "
-    read x
+    perl -pi -e 's/(Hi.*Dora.*\#)(\d+)/$1 . (int($2) + 1)/e dora.rb
 
     CF_API_ENDPOINT=$(cf api | grep -i "api endpoint" | awk '{print $3}')
 
