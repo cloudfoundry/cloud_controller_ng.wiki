@@ -10,7 +10,7 @@ Using `AppApplyManifest` as an example:
 1. initialize the action we want and pass it to the job
 1. record an audit event
 1. enqueue the job
-  * this enqueues it in the `Delayed::Job` table, possibly with a timeout, run by the worker process on the scheduler VM —> in contrast to jobs run inline/immediately, which would be run on the worker processes on the API VM
+    * this enqueues it in the `Delayed::Job` table, possibly with a timeout, run by the worker process on the scheduler VM —> in contrast to jobs run inline/immediately, which would be run on the worker processes on the API VM
 1. build the url using the job guid and return that to the user
 
 ### Action
@@ -18,11 +18,11 @@ Using `AppApplyManifest` as an example:
 1. get the model needed - `App`, in this case
 1. apply side effects - apply all process updates and scales
 1. update the model - `AppUpdate.update`
-	- go into a transaction
-	- update the resource
-	- save
-	- record event as necessary
+    - go into a transaction
+    - update the resource
+    - save
+    - record event as necessary
 1. apply any changes to associated models, eg.
-  * patch environment variables
-  * create service bindings if there are services on the message
+    - patch environment variables
+    - create service bindings if there are services on the message
 1. return the modified model
