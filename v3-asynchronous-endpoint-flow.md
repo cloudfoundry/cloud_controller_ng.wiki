@@ -1,6 +1,6 @@
 Using `AppApplyManifest` as an example:
 
-(Follow along in [`app_apply_manifest_controller.rb`](https://github.com/cloudfoundry/cloud_controller_ng/blob/53ab6aa0f1071e2e584113eae60ff3929fd01711/app/actions/app_apply_manifest.rb#L18))
+(Follow along in [`app_manifests_controller.rb`](https://github.com/cloudfoundry/cloud_controller_ng/blob/53ab6aa0f1071e2e584113eae60ff3929fd01711/app/controllers/v3/app_manifests_controller.rb#L14))
 
 ### Overview
 
