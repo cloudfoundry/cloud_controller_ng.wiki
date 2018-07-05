@@ -13,7 +13,7 @@
 1. Stage a new package. (These commands come from [How to Create an App Using V3 of the CC API](https://github.com/cloudfoundry/cloud_controller_ng/wiki/How-to-Create-an-App-Using-V3-of-the-CC-API)):
 
     ```
-    perl -pi -e 's/(Hi.*Dora.*\#)(\d+)/$1 . (int($2) + 1)/e dora.rb
+    perl -pi -e 's/(Hi.*Dora.*\#)(\d+)/$1 . (int($2) + 1)/e' dora.rb
 
     CF_API_ENDPOINT=$(cf api | grep -i "api endpoint" | awk '{print $3}')
 
