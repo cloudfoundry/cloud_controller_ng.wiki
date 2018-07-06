@@ -1,4 +1,8 @@
-This article is about code design/ architecture for the v3 API. For API design, see [the API styleguide](https://github.com/cloudfoundry/cc-api-v3-style-guide).
+This article is about code design/ architecture for the v3 API. 
+
+For API design, see [the API styleguide](https://github.com/cloudfoundry/cc-api-v3-style-guide).
+
+For Asynch/background jobs see: [[v3 asynchronous endpoint flow]]
 
 # Preamble
 
