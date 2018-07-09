@@ -10,7 +10,7 @@
 
 ## To make ZDT happen:
 
-1. First, `cf v3-push APP && cf v3-scale APP -i N ` an app (like `APP`=`dora` and `N` maybe 4 or 5)
+1. First, `cf v3-push dora && cf v3-scale dora -i 4 ` an app 
 
 1. Stage a new package. (These commands come from [How to Create an App Using V3 of the CC API](https://github.com/cloudfoundry/cloud_controller_ng/wiki/How-to-Create-an-App-Using-V3-of-the-CC-API)):
 
