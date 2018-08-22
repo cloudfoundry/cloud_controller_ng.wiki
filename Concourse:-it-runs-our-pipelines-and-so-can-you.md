@@ -19,7 +19,13 @@ fly -t capi pipelines
 
 ## Updating a pipeline
 
-After updating `pipeline.yml`, it must be uploaded to our concourse installation.
+After updating `pipeline.yml`, it must be uploaded to our concourse installation:
+
+```bash
+set_capi_pipeline
+```
+
+Under the hood, `set_capi_pipeline` does the following: 
 
 ```bash
 fly -t capi set-pipeline --pipeline=capi \
