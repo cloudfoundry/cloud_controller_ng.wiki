@@ -33,6 +33,17 @@ fly -t capi set-pipeline --pipeline=capi \
   --load-vars-from="${HOME}/workspace/capi-ci-private/ci/credentials.yml"
 ```
 
+## Rebuilding an environment
+
+Sometimes an environment builds up too much local state and builds start to fail unaccountably.  To rebuild the environment, first `cd` and `direnv allow` the `capi-ci-private/` home of the environment. Once there, run:
+
+```bash
+bosh deployments # verify that there's a cf deployment there
+bosh delete-deployment -d cf 
+```
+
+Once the deletion finishes (somewhere between half and one hour), simply press the "+" button for the environment.  We only need to build a new `bosh/update-bosh-ENVIRONMENT` when we want to deploy a new bosh director.
+
 ## Intercepting a container
 
 Containers used for recent builds stick around for some amount of time. One may ssh into one of these containers to wreak havoc and sow discord, or at least to run commands in the context of Concourse to debug problems.
