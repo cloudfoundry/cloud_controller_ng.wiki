@@ -123,3 +123,42 @@ running into problems, a maximum size should always be specified. As of 2017-07-
 ## Migrations must work with rolling deploys
 
 Cloud Foundry deployments with multiple API instances will run migrations when the first instance is updated. As a result, the previous version of the API code will be running against the new migrations until the deploy has finished. This means that all migrations must be backwards compatible in order to prevent API downtime during the deploy.
+
+## Known differences between MySQL and Postgres
+
+### Drop column
+
+When dropping dropping columns there is a difference in resulting behaviour in MySQL and Postgres. Postgres auto removes indexes while MySql narrows them.
+
+As an example image I have a new user table defined:
+```ruby
+create table :users do
+  :id String
+  :name String
+  :index [:id :name], :unique, name: my_user_idx
+end
+```
+
+If later I create a subsequent migration to drop a field:
+```ruby
+alter table do
+   drop column :name
+end
+```
+
+The table in Postgres will look like this:
+```
+create table :users do
+  :id String
+end
+```
+
+And the table in MySQL will look like this
+```ruby
+create table :users do
+  :id String
+  :index [:id] unqiue: true, name: my_user_idx
+end
+```
+
+So when we drop a column we not rely on auto-removal. We should ensure that the indexes (and potentially other things) are cleaned up explicitly so that MySQL and Postgres do not end up being inconsistent.
