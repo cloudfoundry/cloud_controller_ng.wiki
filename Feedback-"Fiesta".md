@@ -33,4 +33,4 @@ If you're not yet comfortable with writing feedback for others, here are some fr
 - [PDF][OFNA]
 
 [candor]: https://www.radicalcandor.com/blog/give-feedback-playbook/
-[OFNA}: https://www.nonviolentcommunication.com/pdf_files/4part_nvc_process.pdf
+[OFNA]: https://www.nonviolentcommunication.com/pdf_files/4part_nvc_process.pdf
