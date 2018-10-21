@@ -54,7 +54,7 @@ Label keys are made up of an (optional) `prefix`, and `name`.  If a `prefix` is 
     - `state.county.wa.king`
 - Invalid examples:
    - `98Degrees`
-   - `heyyoooooooooooooooooooooooooooooooooooooooooooWayTooLongMaah`'
+   - `heyyoooooooooooooooooooooooooooooooooooooooooooWayTooLongMadame`
    - `Lets.count.to.10`
    - `Legend~~Of&&The##Forbidden@@Characters`
 
