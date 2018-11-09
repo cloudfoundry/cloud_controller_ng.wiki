@@ -5,4 +5,6 @@
       1. Depending on the database find it in 
           1. `/var/vcap/jobs/mysql/config/mariadb_ctl_config.yml`
           1. `/var/vcap/jobs/pxc-mysql/config/galera-init-config.yml`
-1. `/var/vcap/packages/mariadb/bin/mysql -ucloud_controller -p"PASSWORD" -P 3306 -h sql-db.service.cf.internal cloud_controller`
+1. 
+    1. `/var/vcap/packages/mariadb/bin/mysql -ucloud_controller -p"PASSWORD" -P 3306 -h sql-db.service.cf.internal cloud_controller`
+    1. `var/vcap/packages/pxc/bin/mysql -ucloud_controller -p"" -P 3306 -h sql-db.service.cf.internal cloud_controller`
