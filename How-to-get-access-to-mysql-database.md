@@ -8,3 +8,8 @@
 1. 
     1. `/var/vcap/packages/mariadb/bin/mysql -ucloud_controller -p"PASSWORD" -P 3306 -h sql-db.service.cf.internal cloud_controller`
     1. `/var/vcap/packages/pxc/bin/mysql -ucloud_controller -p"" -P 3306 -h sql-db.service.cf.internal cloud_controller`
+
+Bonus instructions for Postgres:
+```
+/var/vcap/packages/postgres-9.6.10/bin/psql -p 5524 -U cloud_controller
+```
