@@ -82,7 +82,7 @@ perl -pi -e 's/(Hi.*Dora.*\#)(\d+)/$1 . (int($2) + 1)/e' dora.rb
 
 CF_API_ENDPOINT=$(cf api | grep -i "api endpoint" | awk '{print $3}')
 
-APP_GUID=$(cf v3-app dora --guid  2>/dev/null)
+APP_GUID=$(cf app dora --guid  2>/dev/null)
 
 PACKAGE_GUID=$(cf curl /v3/packages -X POST -d "$(printf '{"type":"bits", "relationships": {"app": {"data": {"guid": "%s"}}}}' "$APP_GUID")" | tee /dev/tty | jq -r .guid)
 
