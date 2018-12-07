@@ -17,8 +17,12 @@ The `delayed_job` framework serializes Ruby classes in to the database when enqu
 ```
 class MyJob
   def initialize(logger, http_client)
-    @logger = logger,
+    @logger = logger
     @http_client = http_client
+  end
+
+  def perform
+    1 + 1
   end
 end
 ```
@@ -34,6 +38,10 @@ class MyJob
 
   def http_client
     @http_client ||= HttpClient.new
+  end
+  
+  def perform
+    1 + 1
   end
 end
 ```
