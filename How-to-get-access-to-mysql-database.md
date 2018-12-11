@@ -16,4 +16,4 @@ Bonus instructions for Postgres:
 
 
 ---
-[1] [potentially outdated permalink](https://github.com/cloudfoundry/capi-workspace/blob/366409eb1368662558415b4264ce5eb9159aa515/scripts/mysql_bosh_lite)
+[1] [potentially outdated mysql_bosh_lite permalink](https://github.com/cloudfoundry/capi-workspace/blob/366409eb1368662558415b4264ce5eb9159aa515/scripts/mysql_bosh_lite)
