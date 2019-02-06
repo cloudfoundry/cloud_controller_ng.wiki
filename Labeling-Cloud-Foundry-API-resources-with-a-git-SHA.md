@@ -33,7 +33,7 @@ Luckily, the Cloud Foundry CLI _does_ include a `curl` command that takes care o
 
 To get the current droplet associated with the app:
 ```
-cf curl "/v3/apps/${APP_GUID}/droplets/current" | jq -r .guid
+cf curl "/v3/apps/${APP_GUID}/droplets/current" | jq -r .gu### ### id
 ```
 
 Here is the full script:
