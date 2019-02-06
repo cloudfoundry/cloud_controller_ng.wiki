@@ -1,10 +1,10 @@
 ## Introduction
-Recently the Cloud Foundry API added the ability to add [labels](https://v3-apidocs.cloudfoundry.org/index.html#labels-and-selectors) 
+Recently the Cloud Foundry API added the ability to add [labels](https://v3-apidocs.cloudfoundry.org/version/3.66.0/index.html#labels-and-selectors) 
 to a given resource. One interesting use case is to tag your app and related resources with a git commit SHA.
 This allows you to track which version of your code is running on Cloud Foundry.
 
-When you push an app to Cloud Foundry, the files you push are stored in a resource called a [package](https://v3-apidocs.cloudfoundry.org/index.html#packages).
-Packages are an input into the staging process, along with buildpacks, the output of which is a [droplet](https://v3-apidocs.cloudfoundry.org/index.html#droplets).
+When you push an app to Cloud Foundry, the files you push are stored in a resource called a [package](https://v3-apidocs.cloudfoundry.org/version/3.66.0/index.html#packages).
+Packages are an input into the staging process, along with buildpacks, the output of which is a [droplet](https://v3-apidocs.cloudfoundry.org/version/3.66.0/index.html#droplets).
 
 Tracking the version of your code through these various resources can be difficult, so it may help to label them.
 
