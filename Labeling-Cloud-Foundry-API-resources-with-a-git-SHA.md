@@ -55,10 +55,10 @@ Once you have labeled the resources, you can then query the Cloud Foundry API us
  Here is an example of finding packages with the commit SHA:
 
 ```
-cf curl "/v3/packages?label_selector=commit=${COMMIT_SHA}"
+cf curl "/v3/apps?label_selector=commit=${COMMIT_SHA}"
 ```
 
-This should return all packages that have been tagged with our commit SHA.  You can swap out `packages` for `apps` and `droplets` to see those tagged resources.
+This should return all packages that have been tagged with our commit SHA.  You can swap out `apps` for `packages` and `droplets` to see those tagged resources.
 
 
 ---
