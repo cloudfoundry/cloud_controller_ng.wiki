@@ -31,12 +31,40 @@ cf app <APP_NAME> --guid
 The Cloud Foundry CLI does not yet support labels, so we'll have to access the Cloud Foundry API directly.
 Luckily, the Cloud Foundry CLI _does_ include a `curl` command that takes care of authentication and targeting the appropriate API endpoint.
 
-To get the current droplet associated with the app:
+To get the guid of the current droplet associated with the app:
 ```
-cf curl "/v3/apps/${APP_GUID}/droplets/current" | jq -r .gu### ### id
+cf curl "/v3/apps/${APP_GUID}/droplets/current" | jq -r .guid
 ```
 
-Here is the full script:
+Droplet are built from packages, so to get the package guid associated with your droplet:
+```
+cf curl "/v3/droplets/${DROPLET_GUID}" | jq -r .links.package.href | xargs basename
+```
+
+To add a label to a resource, you must submit a `PATCH` request.  All of the bodies will be the same for each resource, so we can construct it:
+```
+jq -nc --arg commit "${COMMIT_SHA}" '{"metadata": { "labels": { "commit": $commit } } }'
+```
+
+Then, `PATCH` against, say, the app:
+```
+cf curl /v3/apps/${APP_GUID} -X PATCH -d "${REQUEST_BODY}"
+```
+
+Once you have labeled the resources, you can then query the Cloud Foundry API using the `label_selector` query parameter. 
+ Here is an example of finding packages with the commit SHA:
+
+```
+cf curl "/v3/packages?label_selector=commit=${COMMIT_SHA}"
+```
+
+This should return all packages that have been tagged with our commit SHA.  You can swap out `packages` for `apps` and `droplets` to see those tagged resources.
+
+
+---
+
+
+Here is a script that, when run from the repository of your app, will tag the app, droplet, and package with the commit SHA:
 
 ```bash
 #!/usr/bin/env bash
@@ -63,12 +91,4 @@ cf curl "${APP_URI}" -X PATCH -d "${REQUEST_BODY}"
 cf curl "${PACKAGE_URI}" -X PATCH -d "${REQUEST_BODY}"
 cf curl "${DROPLET_URI}" -X PATCH -d "${REQUEST_BODY}"
 
-```
-
-
-Once you have labeled the resources, you can then query the Cloud Foundry API using the `label_selector` query parameter. 
- Here is an example of finding packages with the commit SHA:
-
-```
-cf curl "/v3/packages?label_selector=commit=${COMMIT_SHA}"
 ```
