@@ -25,7 +25,7 @@ Then, we need to find the GUIDs of the resource we want to label.  Here, we'll l
 
 To get the app's guid:
 ```
-cf app <APP_NAME> --guid
+cf app appName --guid
 ```
 
 The Cloud Foundry CLI does not yet support labels, so we'll have to access the Cloud Foundry API directly.
@@ -73,7 +73,7 @@ Here is a script that, when run from the repository of your app, will tag the ap
 
 set -ex
 
-APP_GUID="$(cf app dora --guid)"
+APP_GUID="$(cf app appName --guid)"
 APP_URI="/v3/apps/${APP_GUID}}"
 
 DROPLET_GUID="$(cf curl "/v3/apps/${APP_GUID}/droplets/current" | jq -r .guid)"
