@@ -30,6 +30,8 @@ Before you delete the deployment, check out how kubernetes thinks about revision
 1. now run `kubectl rollout history deployment.v1.apps/nginx-deployment` - where did revision `1` go?
 1. to rollout a specific revision, you can use `kubectl rollout undo deployment.v1.apps/nginx-deployment --to-revision=2`
 
+For more on deployments in kubernetes, check out https://kubernetes.io/docs/concepts/workloads/controllers/deployment/
+
 | `cf` | rough `kubectl` equivalent |
 | --- | --- |
 | `cf push -f` | `kubectl apply -f` |
