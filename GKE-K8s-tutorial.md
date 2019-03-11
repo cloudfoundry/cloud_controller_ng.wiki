@@ -21,6 +21,8 @@ Follow along [here](https://kubernetes.io/docs/tasks/run-application/run-statele
 
 It may be nice to run `watch 'kubectl get pods -l app=nginx'` in another window as you are applying changes, so you can see them happen in "real" time. (side note - recognize the syntax in the `-l` param?  You guessed it, it's a label selector 🎉)
 
+Try scaling the # of replicas: `kubectl scale --replicas=10 deployment/nginx-deployment`
+
 Before you delete the deployment, check out how kubernetes thinks about revisions:
 
 1. `kubectl rollout history deployment.v1.apps/nginx-deployment`
@@ -40,4 +42,5 @@ For more on deployments in kubernetes, check out https://kubernetes.io/docs/conc
 | `cf apps` | `kubectl get deployments` |
 | `cf app a` | `kubectl get pods -l app=a` |
 | `cf delete a` | `kubectl delete deployment a-deployment`|
+| `cf scale a -i 3` | `kubectl scale --replicas=3 deployment/a-deployment` |
 | `cf map-route` | `kubectl expose deployment` |
