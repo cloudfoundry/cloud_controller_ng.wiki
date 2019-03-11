@@ -59,7 +59,9 @@ For more on deployments in kubernetes, check out https://kubernetes.io/docs/conc
 
 ## Building an image
 
-For now, the only built-in buildpacks are for java and node.  Both of these languages exist as sample apps in CATs, so go wild (I only tried it with `~/go/src/github.com/cloudfoundry/cf-acceptance-tests/assets/node`)
+For now, the only built-in buildpacks are for java and node.  Both of these languages exist as sample apps in CATs, so go wild (I only tried it with `~/go/src/github.com/cloudfoundry/cf-acceptance-tests/assets/node`).
+
+You should be able to follow along with https://buildpacks.io/docs/using-pack/building-app/ to figure out how to build your app.  Make sure you remember to map ports!  To run it locally, you can do `docker run -p 8080:8080 <image name>`
 
 ## Pushing the image to GCR
 
