@@ -32,9 +32,12 @@ Before you delete the deployment, check out how kubernetes thinks about revision
 
 For more on deployments in kubernetes, check out https://kubernetes.io/docs/concepts/workloads/controllers/deployment/
 
+# Rough `cf` <-> `kubectl` mapping
+
 | `cf` | rough `kubectl` equivalent |
 | --- | --- |
 | `cf push -f` | `kubectl apply -f` |
 | `cf apps` | `kubectl get pods` |
 | `cf app a` | `kubectl get pods -l app=a` |
 | `cf delete a` | `kubectl delete deployment a-deployment`|
+| `cf map-route` | `kubectl expose deployment` |
