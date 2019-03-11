@@ -19,7 +19,7 @@ You will be using the `kubectl` cli to, well, ConTroL your KUBErnetes.  Much lik
 
 Follow along [here](https://kubernetes.io/docs/tasks/run-application/run-stateless-application-deployment/) - notice some familiar terms that mean new things?
 
-It may be nice to run `watch 'kubectl get pods -l app=nginx'` in another window as you are applying changes, so you can see them happen in "real" time.
+It may be nice to run `watch 'kubectl get pods -l app=nginx'` in another window as you are applying changes, so you can see them happen in "real" time. (side note - recognize the syntax in the `-l` param?  You guessed it, it's a label selector 🎉)
 
 Before you delete the deployment, check out how kubernetes thinks about revisions:
 
