@@ -1,5 +1,7 @@
 # Prerequisite steps:
 
+## Installing tools
+
 You will need a few tools to interact with GKE, which you can install/setup by performing the following steps:
 
 1. `brew cask install google-cloud-sdk`
@@ -7,7 +9,7 @@ You will need a few tools to interact with GKE, which you can install/setup by p
 1. `gcloud auth login`
 1. Make sure you have `docker` installed and running - a good way to check is to run `docker ps`, which should return without error and display at least some columns
 
-# Connecting to your GKE cluster
+## Connecting to your GKE cluster
 
 You will be using the `kubectl` cli to, well, ConTroL your KUBErnetes.  Much like the `cf` cli, it keeps track of config and auth in a file in your home directory, `~/.kube/config`.  To connect to your cluster (the equivalent of `cf api`):
 
@@ -21,7 +23,21 @@ Follow along [here](https://kubernetes.io/docs/tasks/run-application/run-statele
 
 It may be nice to run `watch 'kubectl get pods -l app=nginx'` in another window as you are applying changes, so you can see them happen in "real" time. (side note - recognize the syntax in the `-l` param?  You guessed it, it's a label selector 🎉)
 
+## Scaling
+
 Try scaling the # of replicas: `kubectl scale --replicas=10 deployment/nginx-deployment` (what does the `--current-replicas` flag do?)
+
+## Mapping a...route?
+
+You may have noticed that by default, your deployment of `nginx` is not externally routable.  To create a load balancer and expose that `nginx` to the internets, you can run:
+
+1. `kubectl expose deployment nginx-deployment --type=LoadBalancer --name=example-nginx-service`
+1. `watch 'kubectl describe services example-service'` until you see an `EnsuredLoadBalancer` event - you'll also notice that a new field, `LoadBalancer Ingress` appears.
+1. Go to https://<LoadBalancer Ingress>:<TargetPort> to see your app, live on the internets
+
+For more about services, see https://kubernetes.io/docs/concepts/services-networking/service/
+
+## Deployments
 
 Before you delete the deployment, check out how kubernetes thinks about revisions:
 
@@ -33,6 +49,29 @@ Before you delete the deployment, check out how kubernetes thinks about revision
 1. to rollout a specific revision, you can use `kubectl rollout undo deployment.v1.apps/nginx-deployment --to-revision=2`
 
 For more on deployments in kubernetes, check out https://kubernetes.io/docs/concepts/workloads/controllers/deployment/
+
+# Using cloud-native buildpacks and the `pack` cli to replicate the staging experience
+
+## Installing `pack`
+
+1. `brew tap buildpack/tap && brew install pack` to install the cli
+1. `gcloud auth configure-docker` to tell docker to get creds from your google cloud account to allow you to upload container images to GCR, google's container registry
+
+## Building an image
+
+For now, the only built-in buildpacks are for java and node.  Both of these languages exist as sample apps in CATs, so go wild (I only tried it with `~/go/src/github.com/cloudfoundry/cf-acceptance-tests/assets/node`)
+
+## Pushing the image to GCR
+
+See https://cloud.google.com/container-registry/docs/pushing-and-pulling#pushing_an_image_to_a_registry - you'll probably end up with something like `gcr.io/cf-capi-arya/node-sample:<YOUR_NAME>`
+
+Note that unlike the k8s clusters, we are sharing a container registry for this exercise!  Which is why I recommend a tag with your name!!
+
+## Running that image in GKE
+
+# How about `dora`?
+
+Using all you've learned so far, figure out how to get `dora` up and running by building a docker image containing it, pushing it to GCR, running it on GKE, and exposing it to the internet!
 
 # Rough `cf` <-> `kubectl` mapping
 
