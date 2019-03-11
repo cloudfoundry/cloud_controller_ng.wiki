@@ -37,7 +37,7 @@ For more on deployments in kubernetes, check out https://kubernetes.io/docs/conc
 | `cf` | rough `kubectl` equivalent |
 | --- | --- |
 | `cf push -f` | `kubectl apply -f` |
-| `cf apps` | `kubectl get pods` |
+| `cf apps` | `kubectl get deployments` |
 | `cf app a` | `kubectl get pods -l app=a` |
 | `cf delete a` | `kubectl delete deployment a-deployment`|
 | `cf map-route` | `kubectl expose deployment` |
