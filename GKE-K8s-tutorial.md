@@ -89,6 +89,10 @@ containers:
 ...
 ```
 
+## "Pushing" changes
+
+Figure out what steps you'd have to follow to get a new version of your code deployed.
+
 # How about `dora`?
 
 Using all you've learned so far, figure out how to get `dora` up and running by building a docker image containing it, pushing it to GCR, running it on GKE, and exposing it to the internet!  Note that the `pack` cli doesn't support ruby buildpacks yet, so you'll have to find an appropriate docker image and add `dora` to it.
