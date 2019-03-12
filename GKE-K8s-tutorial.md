@@ -93,7 +93,15 @@ Using all you've learned so far, figure out how to get `dora` up and running by 
 1. Bind a service to your app (see https://cloud.google.com/kubernetes-engine/docs/how-to/add-on/service-catalog/install-service-catalog)
 1. Try another tutorial that lets you do stuff that's easy for K8s but hard for cf, like stateful apps (https://kubernetes.io/docs/tasks/run-application/run-single-instance-stateful-application/)
 
-# Rough `cf` <-> `kubectl` mapping
+# Reference
+
+## `kubectl` docs
+
+https://kubernetes.io/docs/reference/kubectl/overview/
+https://kubernetes.io/docs/reference/generated/kubectl/kubectl-commands
+https://kubernetes.io/docs/reference/kubectl/cheatsheet/
+
+## Rough `cf` <-> `kubectl` mapping
 
 | `cf` | rough `kubectl` equivalent |
 | --- | --- |
