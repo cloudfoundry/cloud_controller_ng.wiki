@@ -20,6 +20,7 @@ You will be using the `kubectl` cli to, well, ConTroL your KUBErnetes.  Much lik
 ## Do some learning
 
 Check out this video: https://www.youtube.com/watch?v=4ht22ReBjno
+
 Or if you prefer the written word, https://www.digitalocean.com/community/tutorials/an-introduction-to-kubernetes
 
 # Deploying your first app
