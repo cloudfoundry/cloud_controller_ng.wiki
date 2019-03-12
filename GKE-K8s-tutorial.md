@@ -35,7 +35,9 @@ You may have noticed that by default, your deployment of `nginx` is not external
 1. `watch 'kubectl describe services example-service'` until you see an `EnsuredLoadBalancer` event - you'll also notice that a new field, `LoadBalancer Ingress` appears.
 1. Go to https://<LoadBalancer Ingress>:<TargetPort> to see your app, live on the internets
 
-For more about services, see https://kubernetes.io/docs/concepts/services-networking/service/
+For more about services, see https://kubernetes.io/docs/concepts/services-networking/service/ 
+
+Bonus: create your service declaratively instead of using a `kubectl expose` command
 
 ## Deployments
 
@@ -61,19 +63,35 @@ For more on deployments in kubernetes, check out https://kubernetes.io/docs/conc
 
 For now, the only built-in buildpacks are for java and node.  Both of these languages exist as sample apps in CATs, so go wild (I only tried it with `~/go/src/github.com/cloudfoundry/cf-acceptance-tests/assets/node`).
 
-You should be able to follow along with https://buildpacks.io/docs/using-pack/building-app/ to figure out how to build your app.  Make sure you remember to map ports!  To run it locally, you can do `docker run -p 8080:8080 <image name>`
+You should be able to follow along with https://buildpacks.io/docs/using-pack/building-app/ to figure out how to build your app.  Make sure you remember to map ports!  To run it locally, you can do `docker run -p <external port you will use to access from outside the container>:<internal port your app is listening on> <image name>`
 
 ## Pushing the image to GCR
 
-See https://cloud.google.com/container-registry/docs/pushing-and-pulling#pushing_an_image_to_a_registry - you'll probably end up with something like `gcr.io/cf-capi-arya/node-sample:<YOUR_NAME>`
+See https://cloud.google.com/container-registry/docs/pushing-and-pulling#pushing_an_image_to_a_registry - you'll probably end up with something like `us.gcr.io/cf-capi-arya/node-sample:<YOUR_NAME>`
 
 Note that unlike the k8s clusters, we are sharing a container registry for this exercise!  Which is why I recommend a tag with your name!!
 
 ## Running that image in GKE
 
+Refer back to the first exercise, where we used the `nginx` image?  Modify that deployment yaml file to instead refer to the image you just build with `pack` and pushed to GCR, i.e.:
+
+```
+...
+containers:
+- name: node-sample
+  image: us.gcr.io/cf-capi-arya/node-sample:chris
+...
+```
+
 # How about `dora`?
 
-Using all you've learned so far, figure out how to get `dora` up and running by building a docker image containing it, pushing it to GCR, running it on GKE, and exposing it to the internet!
+Using all you've learned so far, figure out how to get `dora` up and running by building a docker image containing it, pushing it to GCR, running it on GKE, and exposing it to the internet!  Note that the `pack` cli doesn't support ruby buildpacks yet, so you'll have to find an appropriate docker image and add `dora` to it.
+
+# Extra credit
+
+1. Map an actual DNS route to your app (can you map DNS to the cluster and use `appName.clusterDNS` like in cf without too much work?)
+1. Bind a service to your app (see https://cloud.google.com/kubernetes-engine/docs/how-to/add-on/service-catalog/install-service-catalog)
+1. Try another tutorial that lets you do stuff that's easy for K8s but hard for cf, like stateful apps (https://kubernetes.io/docs/tasks/run-application/run-single-instance-stateful-application/)
 
 # Rough `cf` <-> `kubectl` mapping
 
