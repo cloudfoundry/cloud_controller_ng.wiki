@@ -13,7 +13,7 @@ You will need a few tools to interact with GKE, which you can install/setup by p
 
 You will be using the `kubectl` cli to, well, ConTroL your KUBErnetes.  Much like the `cf` cli, it keeps track of config and auth in a file in your home directory, `~/.kube/config`.  To connect to your cluster (the equivalent of `cf api`):
 
-1. `gcloud container clusters get-credentials <cluster-name> --zone us-central1-a --project cf-capi-arya`
+1. `gcloud container clusters get-credentials <cluster-name> --zone us-central1-a --project cf-capi-arya` (the `cluster-name` will be `capi-<YOUR_NAME>`)
 1. `kubectl config current-context` will confirm that you are correctly targeted
 1. try running `kubectl api-versions`, which is roughly the equivalent of `cf curl /v2/info`
 
