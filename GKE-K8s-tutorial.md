@@ -17,6 +17,11 @@ You will be using the `kubectl` cli to, well, ConTroL your KUBErnetes.  Much lik
 1. `kubectl config current-context` will confirm that you are correctly targeted
 1. try running `kubectl api-versions`, which is roughly the equivalent of `cf curl /v2/info`
 
+## Do some learning
+
+Check out this video: https://www.youtube.com/watch?v=4ht22ReBjno
+Or if you prefer the written word, https://www.digitalocean.com/community/tutorials/an-introduction-to-kubernetes
+
 # Deploying your first app
 
 Follow along [here](https://kubernetes.io/docs/tasks/run-application/run-stateless-application-deployment/) - notice some familiar terms that mean new things?
