@@ -100,9 +100,11 @@ Using all you've learned so far, figure out how to get `dora` up and running by 
 # Extra credit
 
 1. Map an actual DNS route to your app (can you map DNS to the cluster and use `appName.clusterDNS` like in cf without too much work?)
+1. Push your `dora` image to a bosh lite - how is the docker experience currently on cf?
 1. Bind a service to your app (see https://cloud.google.com/kubernetes-engine/docs/how-to/add-on/service-catalog/install-service-catalog)
 1. Try another tutorial that lets you do stuff that's easy for K8s but hard for cf, like stateful apps (https://kubernetes.io/docs/tasks/run-application/run-single-instance-stateful-application/)
 1. Play with the autoscaler (https://kubernetes.io/docs/tasks/run-application/horizontal-pod-autoscale-walkthrough/)
+1. How could we have used the same cluster without stepping on each other's toes?
 1. Do something with istio
 1. Anything else cool you can think of
 
