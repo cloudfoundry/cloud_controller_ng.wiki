@@ -38,7 +38,7 @@ Try scaling the # of replicas: `kubectl scale --replicas=10 deployment/nginx-dep
 You may have noticed that by default, your deployment of `nginx` is not externally routable.  To create a load balancer and expose that `nginx` to the internets, you can run:
 
 1. `kubectl expose deployment nginx-deployment --type=LoadBalancer --name=example-nginx-service`
-1. `watch 'kubectl describe services example-service'` until you see an `EnsuredLoadBalancer` event - you'll also notice that a new field, `LoadBalancer Ingress` appears.
+1. `watch 'kubectl describe services example-nginx-service'` until you see an `EnsuredLoadBalancer` event - you'll also notice that a new field, `LoadBalancer Ingress` appears.
 1. Go to `http://<LoadBalancer Ingress>:<TargetPort>` to see your app, live on the internets
 
 For more about services, see https://kubernetes.io/docs/concepts/services-networking/service/ 
