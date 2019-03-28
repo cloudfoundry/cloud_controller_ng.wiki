@@ -28,7 +28,7 @@ If you've never poked around in a bbl plan before, now is a good time to do `git
 
 Next, we're gonna bring over the changes that help k8s run under bosh:
 ```
-cp -r ${HOME}/bosh-bootloader/plan-patches/cfcr-gcp/. .
+cp -r ${HOME}/workspace/bosh-bootloader/plan-patches/cfcr-gcp/. .
 git status && bbl up -d
 ```
 
