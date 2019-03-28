@@ -1,4 +1,4 @@
-Today we're going to provision a k8s using bosh. There is a TON of fragmentation in k8sland about what tools to use to initially provision VMs and install k8s components, and though cfcr+bosh aren't well-known there, they have the unique advantage of being familiar. 
+Today we're going to provision a k8s using bosh. There is a TON of fragmentation in k8sland about what tools to use to initially provision VMs and install k8s components, and though cfcr+bosh aren't well-known there, they have the unique advantage of being familiar to us in CF. Last time we approached k8s from the perspective of an app dev trying to deploy a web app, this time we'll step into the shoes of bosh operators and platform engineers. 
 
 ## bbling
 
