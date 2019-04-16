@@ -10,7 +10,11 @@ As mentioned in the [documentation](http://v3-apidocs.cloudfoundry.org), sidecar
 
 <PUT A DIAGRAM>
 
-## Tutorial Portion
+## Pushing an app with a sidecar
+To demonstrate this pattern, let's consider a simple Ruby app that talks to configuration-service via a separate Golang binary called `config-server`. The `config-server` binary provides applications with their required configuration over its `/config` endpoint and only accepts connections over localhost. Since consuming applications need to talk to the `config-server` over localhost, it needs to be colocated with them in the same container. This makes the `config-server` process a prime sidecar candidate.
+
+
+
 * Show golang "config server" sidecar
 * Copy it into "dora" app that reads from it
 * Push and configure via app manifest 
