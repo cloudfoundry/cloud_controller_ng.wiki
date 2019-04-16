@@ -11,13 +11,70 @@ As mentioned in the [documentation](http://v3-apidocs.cloudfoundry.org), sidecar
 <PUT A DIAGRAM>
 
 ## Pushing an app with a sidecar
-To demonstrate this pattern, let's consider a simple Ruby app that talks to configuration-service via a separate Golang binary called `config-server`. The `config-server` binary provides applications with their required configuration over its `/config` endpoint and only accepts connections over localhost. Since consuming applications need to talk to the `config-server` over localhost, it needs to be colocated with them in the same container. This makes the `config-server` process a prime sidecar candidate.
+To demonstrate this pattern, let's consider a simple Ruby app that talks to configuration-service via a separate Golang binary called `config-server`. The `config-server` binary provides applications with their required configuration over its `/config` endpoint and only accepts connections over localhost on the `CONFIG_SERVER_PORT` port. Since consuming applications need to talk to the `config-server` over localhost, it needs to be colocated with them in the same container. This makes the `config-server` process a prime sidecar candidate.
 
+In order to push our main application and its sidecar we first have to copy the `config-server` binary into the main application's source directory.
 
+```bash
+cp config-server <app-source-code-path>
+```
 
-* Show golang "config server" sidecar
-* Copy it into "dora" app that reads from it
-* Push and configure via app manifest 
+First, let's create the app.
+
+```bash
+cf v3-create-app my-app
+```
+
+Next we will configure the sidecar via our application manifest so that it is included when we push the app. An example manifest is shown below:
+
+```yaml
+applications:
+  - name: my-app
+    env:
+      CONFIG_SERVER_PORT: 8082
+    sidecars:
+      - name: config-server
+        process_types:
+          - web
+        command: './config-server'
+```
+
+Here we are setting the `CONFIG_SERVER_PORT` environment variable so that the sidecar knows which port to listen on and the main app knows which port to connect to. We also name the sidecar, assign it to the app's main `web` process, and configure the start command for the sidecar.
+
+This manifest can then be applied using the following command:
+
+```bash
+cf v3-apply-manifest -f <app-manifest-path>
+```
+
+Finally, we push the app.
+
+```bash
+cf v3-push my-app
+```
+
+You can see both processes running by `cf ssh`ing on to the app container. You can run `ps aux` and see both the `config-server` sidecar process and `rackup` main web process command running.
+
+```bash
+vcap@f00949bd-6601-4731-6f7e-e859:~$ ps aux
+USER         PID %CPU %MEM    VSZ   RSS TTY      STAT START   TIME COMMAND
+root           1  0.0  0.0   1120     0 ?        S<s  22:17   0:00 /tmp/garden-init
+vcap           7  0.0  0.0 106716  4508 ?        S<sl 22:17   0:00 ./config-server
+vcap          13  0.0  0.1 519688 35412 ?        S<sl 22:17   0:00 /home/vcap/deps/0/vendor_bundle/ruby/2.4.0/bin/rackup config.ru -p 8080
+vcap          24  0.0  0.0 116344 10792 ?        S<sl 22:17   0:00 /tmp/lifecycle/diego-sshd --allowedKeyExchanges= --address=0.0.0.0:2222 --allowUnauthenticatedClients=false --inhe
+root          82  0.0  0.0 108012  4548 ?        S<sl 22:17   0:00 /etc/cf-assets/healthcheck/healthcheck -port=8080 -timeout=1000ms -liveness-interval=30s
+vcap         215  0.3  0.0  70376  3756 pts/0    S<s  23:12   0:00 /bin/bash
+vcap         227  0.0  0.0  86268  3116 pts/0    R<+  23:12   0:00 ps aux
+```
+
+You can also see that it's listening on the port specified by `CONFIG_SERVER_PORT` and that our main `ruby` process is connected to it:
+
+```bash
+vcap@f00949bd-6601-4731-6f7e-e859:~$ lsof -i | grep $CONFIG_SERVER_PORT
+config-se   7 vcap    3u  IPv4 17265901      0t0  TCP *:8082 (LISTEN)
+config-se   7 vcap    5u  IPv4 17265992      0t0  TCP localhost:8082->localhost:42266 (ESTABLISHED)
+ruby       13 vcap   11u  IPv4 17274965      0t0  TCP localhost:42266->localhost:8082 (ESTABLISHED)
+```
 
 ## Additional resources
 * [Cloud Foundry API documentation](http://v3-apidocs.cloudfoundry.org/version/release-candidate/#sidecars)
