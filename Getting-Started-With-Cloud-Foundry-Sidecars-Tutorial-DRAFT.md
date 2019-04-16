@@ -1,12 +1,17 @@
 # Getting Started With Cloud Foundry Sidecars
 
 ## What are sidecars?
-As mentioned in the [documentation](http://v3-apidocs.cloudfoundry.org), sidecars are additional dependent processes that are run in the same container as the main app process. For example, you might want to include an APM agent or proxy sidecar process alongside your app. Since sidecar processes are included in the same container, this allows resource sharing between the processes, a shared filesystem, and faster interprocess communication.
+As mentioned in the [documentation](http://v3-apidocs.cloudfoundry.org), sidecars are additional dependent processes that are run in the same container as the main app process. For example, you might want to include an APM agent or proxy sidecar process alongside your app.
+
+## Why use sidecars?
+You may want to use sidecar processes if
+* You have two processes that need to communicate over a unix socket or via localhost
+* You have two processes that need to share the same filesystem
+* You have two processes that need to be scaled and placed together
+* You have two processes that need to have fast interprocess communication
 
 ## How do they work in Cloud Foundry
-* Multiple processes in one LRP/App Instance container
-* Separate health-checking by Diego for each process
-* (currently) shared resource constraints
+Sidecars are currently an alpha feature available in Cloud Foundry. The sidecar and application are packaged together in the same droplet and are deployed as a single container on Diego and are health checked independently. To learn more about how sidecars work in Cloud Foundry, check out our [sidecar docs](http://v3-apidocs.cloudfoundry.org/version/release-candidate/#sidecars).
 
 <PUT A DIAGRAM>
 
@@ -75,6 +80,13 @@ config-se   7 vcap    3u  IPv4 17265901      0t0  TCP *:8082 (LISTEN)
 config-se   7 vcap    5u  IPv4 17265992      0t0  TCP localhost:8082->localhost:42266 (ESTABLISHED)
 ruby       13 vcap   11u  IPv4 17274965      0t0  TCP localhost:42266->localhost:8082 (ESTABLISHED)
 ```
+
+This demonstrates how an application might talk to the `config-server` sidecar to fetch its configuration.
+
+We used the following applications to create this tutorial. They are open-source and available at the links below for experimentation:
+* [Example sidecar-aware Ruby application](https://github.com/cloudfoundry/capi-bara-tests/tree/master/assets/dora)
+* [Example "config-server" Golang sidecar](https://github.com/cloudfoundry/capi-bara-tests/tree/master/assets/golang-config-server)
+* [A helpful bash script to put it all together](https://github.com/cloudfoundry/capi-bara-tests/blob/master/assets/golang-config-server/push_dora_with_sidecar.sh)
 
 ## Additional resources
 * [Cloud Foundry API documentation](http://v3-apidocs.cloudfoundry.org/version/release-candidate/#sidecars)
