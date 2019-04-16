@@ -13,10 +13,10 @@ You may want to use sidecar processes if
 ## How do they work in Cloud Foundry
 Sidecars are currently an alpha feature available in Cloud Foundry. The sidecar and application are packaged together in the same droplet and are deployed as a single container on Diego and are health checked independently. To learn more about how sidecars work in Cloud Foundry, check out our [sidecar docs](http://v3-apidocs.cloudfoundry.org/version/release-candidate/#sidecars).
 
-<PUT A DIAGRAM>
-
 ## Pushing an app with a sidecar
-To demonstrate this pattern, let's consider a simple Ruby app that talks to configuration-service via a separate Golang binary called `config-server`. The `config-server` binary provides applications with their required configuration over its `/config` endpoint and only accepts connections over localhost on the `CONFIG_SERVER_PORT` port. Since consuming applications need to talk to the `config-server` over localhost, it needs to be colocated with them in the same container. This makes the `config-server` process a prime sidecar candidate.
+To demonstrate this pattern, let's consider a simple Ruby app that talks to configuration-service via a separate Golang binary called `config-server`. The `config-server` binary provides applications with their required configuration over its `/config` endpoint and only accepts connections over localhost on the `CONFIG_SERVER_PORT` port. Since consuming applications need to talk to the `config-server` over localhost, it needs to be colocated with them in the same container. This makes the `config-server` process a prime sidecar candidate. The diagram below demonstrates this architecture:
+
+![Sidecar Diagram](https://lh5.googleusercontent.com/neCDExxANIWSKh87nlyxog2iB_aojSbOGaDcUsriSY-t9qVgI-z4dtGDqXFChAVMckrcyJ9-Ee1EDw=w1280-h1298-rw)
 
 In order to push our main application and its sidecar we first have to copy the `config-server` binary into the main application's source directory.
 
