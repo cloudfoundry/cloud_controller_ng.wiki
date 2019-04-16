@@ -1,7 +1,7 @@
 # Getting Started With Cloud Foundry Sidecars
 
 ## What are sidecars?
-As mentioned in the [documentation](http://v3-apidocs.cloudfoundry.org), sidecars are additional dependent processes that are run in the same container as the main app process. For example, you might want to include an APM agent or proxy sidecar process alongside your app.
+Sidecars are additional dependent processes that are run in the same container as the main app process. For example, you might want to include an APM agent or proxy sidecar process alongside your app.
 
 ## Why use sidecars?
 You may want to use sidecar processes if
@@ -17,6 +17,7 @@ Sidecars are currently an alpha feature available in Cloud Foundry. The sidecar 
 To demonstrate this pattern, let's consider a simple Ruby app that talks to configuration-service via a separate Golang binary called `config-server`. The `config-server` binary provides applications with their required configuration over its `/config` endpoint and only accepts connections over localhost on the `CONFIG_SERVER_PORT` port. Since consuming applications need to talk to the `config-server` over localhost, it needs to be colocated with them in the same container. This makes the `config-server` process a prime sidecar candidate. The diagram below demonstrates this architecture:
 
 ![Sidecar Diagram](https://lh5.googleusercontent.com/neCDExxANIWSKh87nlyxog2iB_aojSbOGaDcUsriSY-t9qVgI-z4dtGDqXFChAVMckrcyJ9-Ee1EDw=w1280-h1298-rw)
+https://lh5.googleusercontent.com/neCDExxANIWSKh87nlyxog2iB_aojSbOGaDcUsriSY-t9qVgI-z4dtGDqXFChAVMckrcyJ9-Ee1EDw=w1280-h1298-rw
 
 In order to push our main application and its sidecar we first have to copy the `config-server` binary into the main application's source directory.
 
