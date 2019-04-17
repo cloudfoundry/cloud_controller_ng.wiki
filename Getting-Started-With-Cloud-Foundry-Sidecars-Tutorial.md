@@ -15,7 +15,23 @@ You might be wondering how using sidecar processes differs from just pushing sep
 Sidecars are currently an alpha feature available in Cloud Foundry. All required code and configuration needed to run the sidecar and application are packaged together in the same droplet. This droplet is deployed in a single container on Diego and both processes within the container are health checked independently. To learn more about how sidecars work in Cloud Foundry, check out our [sidecar docs](http://v3-apidocs.cloudfoundry.org/version/release-candidate/#sidecars).
 
 ## Pushing an app with a sidecar
-To demonstrate this pattern, let's consider a simple Ruby app that talks to configuration-service via a separate Golang binary called `config-server`. The `config-server` binary provides applications with their required configuration over its `/config` endpoint and only accepts connections over localhost on the `CONFIG_SERVER_PORT` port. Since consuming applications need to talk to the `config-server` over localhost, it needs to be colocated with them in the same container. This makes the `config-server` process a prime sidecar candidate. The diagram below demonstrates this architecture:
+To demonstrate this pattern, let's consider a simple Ruby app that talks to configuration-service via a separate Golang binary called `config-server`. The `config-server` binary provides applications with their required configuration over its `/config` endpoint and only accepts connections over localhost on the `CONFIG_SERVER_PORT` port. For example, below you can see the `config-server` sidecar respond with some configuration that the main application requires.
+
+```bash
+vcap@f00949bd-6601-4731-6f7e-e859:~$ curl localhost:$CONFIG_SERVER_PORT/config/
+{"Scope":"some-service.admin","Password":"not-a-real-p4$$w0rd"}
+``` 
+
+Since the main application needs to talk to the `config-server` over localhost, it needs to be colocated with them in the same container. This makes the `config-server` process a prime candidate for the sidecar pattern. For demonstration purposes, we've added a `/config` endpoint to the main app that simply calls out to the `config-server` sidecar and echos back its response:
+
+```ruby
+get '/config' do
+  response = Typhoeus.get("localhost:#{ENV['CONFIG_SERVER_PORT']}/config/")
+  response.body
+end
+```
+
+The diagram below demonstrates this architecture:
 
 ![Sidecar Diagram](https://lh5.googleusercontent.com/neCDExxANIWSKh87nlyxog2iB_aojSbOGaDcUsriSY-t9qVgI-z4dtGDqXFChAVMckrcyJ9-Ee1EDw=w1280-h1298-rw)
 https://drive.google.com/a/pivotal.io/file/d/1wUtO4iIy_FBN4PEPQ6xFRJ1TZ9Vy9cTY/view?usp=drivesdk
@@ -83,7 +99,9 @@ config-se   7 vcap    5u  IPv4 17265992      0t0  TCP localhost:8082->localhost:
 ruby       13 vcap   11u  IPv4 17274965      0t0  TCP localhost:42266->localhost:8082 (ESTABLISHED)
 ```
 
-This demonstrates how an application might talk to the `config-server` sidecar to fetch its configuration.
+Now, as a demonstration, we can navigate to our app at its route and view the configuration that it is fetching from the `config-server` sidecar:
+
+https://drive.google.com/file/d/19EmiJJgA15sj7o4QAN9DKsUgjut9aRe-/view?usp=sharing
 
 If you would like to try these steps out yourself, we used the following applications to create this tutorial. They are open-source and available at the links below for experimentation:
 * [Example sidecar-aware Ruby application](https://github.com/cloudfoundry/capi-bara-tests/tree/master/assets/dora)
