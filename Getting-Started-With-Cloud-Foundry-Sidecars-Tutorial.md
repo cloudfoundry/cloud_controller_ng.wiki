@@ -1,17 +1,18 @@
 # Getting Started With Cloud Foundry Sidecars
 
 ## What are sidecars?
-Sidecars are additional dependent processes that are run in the same container as the main app process. For example, you might want to include an APM agent or proxy sidecar process alongside your app.
+Sidecars in Cloud Foundry are additional dependent processes that are run in the same container as the main app process. If you've ever found yourself wanting to include an APM agent or proxy alongside your app, read on.
 
-## Why use sidecars?
-You may want to use sidecar processes if
-* You have two processes that need to communicate over a unix socket or via localhost
-* You have two processes that need to share the same filesystem
-* You have two processes that need to be scaled and placed together
-* You have two processes that need to have fast interprocess communication
+## Why use sidecars
+You might be wondering how using sidecar processes differs from just pushing separate apps as microservices. While it's true that these use cases overlap, the ability of the sidecar process to run in the same container as its main app grants us several affordances. Fod example, you may want to use sidecar processes if:
 
-## How do they work in Cloud Foundry
-Sidecars are currently an alpha feature available in Cloud Foundry. The sidecar and application are packaged together in the same droplet and are deployed as a single container on Diego and are health checked independently. To learn more about how sidecars work in Cloud Foundry, check out our [sidecar docs](http://v3-apidocs.cloudfoundry.org/version/release-candidate/#sidecars).
+* You have two processes that need to communicate over a unix socket or via localhost.
+* You have two processes that need to share the same filesystem.
+* You have two processes that need to be scaled and placed together.
+* You have two processes that need to have fast interprocess communication.
+
+## How do sidecars work in Cloud Foundry
+Sidecars are currently an alpha feature available in Cloud Foundry. All required code and configuration needed to run the sidecar and application are packaged together in the same droplet. This droplet is deployed in a single container on Diego and both processes within the container are health checked independently. To learn more about how sidecars work in Cloud Foundry, check out our [sidecar docs](http://v3-apidocs.cloudfoundry.org/version/release-candidate/#sidecars).
 
 ## Pushing an app with a sidecar
 To demonstrate this pattern, let's consider a simple Ruby app that talks to configuration-service via a separate Golang binary called `config-server`. The `config-server` binary provides applications with their required configuration over its `/config` endpoint and only accepts connections over localhost on the `CONFIG_SERVER_PORT` port. Since consuming applications need to talk to the `config-server` over localhost, it needs to be colocated with them in the same container. This makes the `config-server` process a prime sidecar candidate. The diagram below demonstrates this architecture:
@@ -84,7 +85,7 @@ ruby       13 vcap   11u  IPv4 17274965      0t0  TCP localhost:42266->localhost
 
 This demonstrates how an application might talk to the `config-server` sidecar to fetch its configuration.
 
-We used the following applications to create this tutorial. They are open-source and available at the links below for experimentation:
+If you would like to try these steps out yourself, we used the following applications to create this tutorial. They are open-source and available at the links below for experimentation:
 * [Example sidecar-aware Ruby application](https://github.com/cloudfoundry/capi-bara-tests/tree/master/assets/dora)
 * [Example "config-server" Golang sidecar](https://github.com/cloudfoundry/capi-bara-tests/tree/master/assets/golang-config-server)
 * [A helpful bash script to put it all together](https://github.com/cloudfoundry/capi-bara-tests/blob/master/assets/golang-config-server/push_dora_with_sidecar.sh)
