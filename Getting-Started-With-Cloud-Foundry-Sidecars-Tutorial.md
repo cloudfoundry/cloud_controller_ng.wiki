@@ -18,7 +18,7 @@ Sidecars are currently an alpha feature available in Cloud Foundry. All required
 To demonstrate this pattern, let's consider a simple Ruby app that talks to configuration-service via a separate Golang binary called `config-server`. The `config-server` binary provides applications with their required configuration over its `/config` endpoint and only accepts connections over localhost on the `CONFIG_SERVER_PORT` port. Since consuming applications need to talk to the `config-server` over localhost, it needs to be colocated with them in the same container. This makes the `config-server` process a prime sidecar candidate. The diagram below demonstrates this architecture:
 
 ![Sidecar Diagram](https://lh5.googleusercontent.com/neCDExxANIWSKh87nlyxog2iB_aojSbOGaDcUsriSY-t9qVgI-z4dtGDqXFChAVMckrcyJ9-Ee1EDw=w1280-h1298-rw)
-https://lh5.googleusercontent.com/neCDExxANIWSKh87nlyxog2iB_aojSbOGaDcUsriSY-t9qVgI-z4dtGDqXFChAVMckrcyJ9-Ee1EDw=w1280-h1298-rw
+https://drive.google.com/a/pivotal.io/file/d/1wUtO4iIy_FBN4PEPQ6xFRJ1TZ9Vy9cTY/view?usp=drivesdk
 
 In order to push our main application and its sidecar we first have to copy the `config-server` binary into the main application's source directory.
 
