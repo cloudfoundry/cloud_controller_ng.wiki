@@ -1,3 +1,9 @@
+# Google Doc
+We're now editing this in this Google Doc:
+https://docs.google.com/document/d/129-W0oZ3ZrzhiwXYzRxVwAuQcO5kt3UdAeXTUnI8Z60/edit?usp=sharing
+
+---
+
 # Getting Started With Cloud Foundry Sidecars
 
 ## What are sidecars?
