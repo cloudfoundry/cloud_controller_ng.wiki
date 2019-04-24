@@ -1,0 +1,1 @@
+https://github.com/cloudfoundry/capi-team-checklists/wiki/Fixing-expired-certs-in-CI-environments-(director-AND-cf-deployment)
