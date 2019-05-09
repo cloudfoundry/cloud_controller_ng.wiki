@@ -1,9 +1,9 @@
 This document covers the engineering work for converting a v2 api endpoint to a v3 endpoint. Check out the [V3 API Styleguide](https://github.com/cloudfoundry/cc-api-v3-style-guide) for more information about the API design of v3.
 
 ## V2 Architecture
-Generally one will find logic pertaining to a particular v2 endpoint in 3 places:
+Generally one will find logic pertaining to a particular v2 endpoint in these places:
 1. Access Classes (Allowy): [app/access](https://github.com/cloudfoundry/cloud_controller_ng/tree/master/app/access)
-1. _Sometimes_ Actions: [app/models](https://github.com/cloudfoundry/cloud_controller_ng/tree/master/app/models)
+1. _Sometimes_ Actions: [app/actions/v2](https://github.com/cloudfoundry/cloud_controller_ng/tree/master/app/actions/v2)
 1. Controllers (RestController::ModelController): [app/controllers/runtime](https://github.com/cloudfoundry/cloud_controller_ng/tree/master/app/controllers/runtime)
 1. Models (Sequel): [app/models](https://github.com/cloudfoundry/cloud_controller_ng/tree/master/app/models)
 1. _Sometimes_ Presenters: [app/presenters/v2](https://github.com/cloudfoundry/cloud_controller_ng/tree/master/app/presenters/v2)
