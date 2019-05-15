@@ -22,5 +22,5 @@ bosh ssh api
 cd /var/vcap/jobs/cloud_controller_ng/bin
 . ruby_version.sh
 ruby -v
-# Should see "ruby-2.4.6-r0.9.0"
+# Should see "ruby 2.4.6p354"
 ```
