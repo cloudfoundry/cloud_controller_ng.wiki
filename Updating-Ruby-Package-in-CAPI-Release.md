@@ -12,8 +12,10 @@ cd ~/workspace/ruby-release && git pull
 ```
 1. `cd ~/workspace/capi-release`
 1. Run the `vendor-package` command to create 2 new directories that point to the updated ruby package
- `bosh vendor-package ruby-2.4.6-r0.7.0 ~/workspace/ruby-release/` 
-creates `.final_builds/packages/ruby-2.4.6-r0.9.0/` and `packages/ruby-2.4.6-r0.9.0/`
+```
+bosh vendor-package ruby-2.4.6-r0.7.0 ~/workspace/ruby-release/
+# creates .final_builds/packages/ruby-2.4.6-r0.9.0/ and packages/ruby-2.4.6-r0.9.0/
+```
 1. Delete the old ruby package
 `rm -rf packages/ruby-2.4-r5/`
 1. Go into the `capi-release/jobs` directory. For each of the job `spec` files, under `packages:`, change all instances of `ruby-2.4-r5` to `ruby-2.4.6-r0.9.0`
