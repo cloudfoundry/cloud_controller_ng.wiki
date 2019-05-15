@@ -5,9 +5,11 @@ A ruby package spec file contains metadata providing which version of ruby, ruby
 Steps to update ruby package (metadata for the ruby run for capi jobs) 
 Steps to update ruby package (metadata for the ruby run for capi jobs) 
 1. Get the most up-to-date version of bosh ruby-release:
-`git clone https://github.com/bosh-packages/ruby-release` 
+```
+git clone https://github.com/bosh-packages/ruby-release
 -or-
-`cd ~/workspace/ruby-release && git pull`
+cd ~/workspace/ruby-release && git pull
+```
 1. `cd ~/workspace/capi-release`
 1. Run the `vendor-package` command to create 2 new directories that point to the updated ruby package
  `bosh vendor-package ruby-2.4.6-r0.7.0 ~/workspace/ruby-release/` 
