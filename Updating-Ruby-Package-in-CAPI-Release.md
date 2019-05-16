@@ -11,6 +11,8 @@ git clone https://github.com/bosh-packages/ruby-release
 cd ~/workspace/ruby-release && git pull
 ```
 1. `cd ~/workspace/capi-release`
+1. `touch config/private.yml`
+1. Populate the new `private.yml` with the blobstore credentials found in LastPass under "Shared CF-CAPI / capi-release private.yml"
 1. Run the `vendor-package` command to create 2 new directories that point to the updated ruby package
 ```
 bosh vendor-package ruby-2.4.6-r0.7.0 ~/workspace/ruby-release/
