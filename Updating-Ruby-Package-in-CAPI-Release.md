@@ -19,12 +19,20 @@ bosh vendor-package ruby-2.4.6-r0.7.0 ~/workspace/ruby-release/
 # creates .final_builds/packages/ruby-2.4.6-r0.9.0/ and packages/ruby-2.4.6-r0.9.0/
 ```
 1. Delete the old ruby package
-`rm -rf packages/ruby-2.4-r5/`
+`rm -rf packages/ruby-2.4-r5/` # or not???
+1. In `capi-release/src/cloud_controller_ng/.ruby-version` change `2.4.5` to `2.4.6`.
+1. Go to `cap-release/packages`. For each of the package `spec` files, under `packages:`, change all instances of `ruby-2.4-r5` to `ruby-2.4.6-r0.9.0`
 1. Go into the `capi-release/jobs` directory. For each of the job `spec` files, under `packages:`, change all instances of `ruby-2.4-r5` to `ruby-2.4.6-r0.9.0`
+1. In `/capi-release/packages/cloud_controller_ng/packaging`, change`ruby-2.4-r5` to `ruby-2.4.6-r0.9.0`.
+1. In `.capi-release/jobs/cloud_controller_ng/templates/ruby_version.sh.erb, change:
+`source "${BOSH_PACKAGES_DIR:-/var/vcap/packages}/ruby-2.4-r5/bosh/runtime.env"`
+to
+`source "${BOSH_PACKAGES_DIR:-/var/vcap/packages}/ruby-2.4.6-r0.9.0/bosh/runtime.env"`
+
 1. If you run `git status` you should see:
 ```
  2019-05-16 12:15:23 ⛅️  ruby 2.4.5p335 Alaskan in ~/workspace/capi-release
-± td+cb |develop ↑1 U:1 ?:2 ✗| → git status
+± td+cb |develop ↑1 U:1 ?:2 ✗| → git status`
 On branch develop
 Your branch is ahead of 'origin/develop' by 1 commit.
   (use "git push" to publish your local commits)
