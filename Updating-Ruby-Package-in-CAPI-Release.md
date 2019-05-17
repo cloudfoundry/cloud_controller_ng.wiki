@@ -24,6 +24,7 @@ bosh vendor-package ruby-2.4.6-r0.7.0 ~/workspace/ruby-release/
 1. Go to `cap-release/packages`. For each of the package `spec` files, under `packages:`, change all instances of `ruby-2.4-r5` to `ruby-2.4.6-r0.9.0`
 1. Go into the `capi-release/jobs` directory. For each of the job `spec` files, under `packages:`, change all instances of `ruby-2.4-r5` to `ruby-2.4.6-r0.9.0`
 1. In `/capi-release/packages/cloud_controller_ng/packaging`, change`ruby-2.4-r5` to `ruby-2.4.6-r0.9.0`.
+1. In `/capi-release/packages/nginx_newrelic_plugin/packaging`, change`ruby-2.4-r5` to `ruby-2.4.6-r0.9.0`.
 1. In `.capi-release/jobs/cloud_controller_ng/templates/ruby_version.sh.erb, change:
 `source "${BOSH_PACKAGES_DIR:-/var/vcap/packages}/ruby-2.4-r5/bosh/runtime.env"`
 to
