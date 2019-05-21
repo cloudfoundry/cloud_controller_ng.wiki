@@ -119,6 +119,8 @@ Postgres and MySQL have different size limits on String and TEXT fields
 To ensure customers can migrate data across the two databases (and others in the future) without
 running into problems, a maximum size should always be specified. As of 2017-07-30, a rubocop linter enforces this.
 
+NOTE:  In some cases you may have to use a `text` column in cases where the row limit will exceed the maximum by using String.  This may be a smell that the table was not modeled correctly.
+
 
 ## Migrations must work with rolling deploys
 
