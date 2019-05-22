@@ -71,8 +71,7 @@
 1. Map the route to your app ([docs](http://v3-apidocs.cloudfoundry.org/version/release-candidate/index.html#create-a-route-mapping)):
 
     ```
-    ROUTE_MAPPING=$(printf '{"relationships": {"route": {"guid": "%s"}, "app": {"guid": "%s"} } }' "$ROUTE_GUID"         
-    "$APP_GUID")
+    ROUTE_MAPPING=$(printf '{"relationships": {"route": {"guid": "%s"}, "app": {"guid": "%s"} } }' "$ROUTE_GUID" "$APP_GUID")
     cf curl /v3/route_mappings -X POST -d "$ROUTE_MAPPING"
     ```
 
