@@ -1,4 +1,4 @@
-##Exploring Revisions with Cloud Foundry V3 API
+## Exploring Revisions with Cloud Foundry V3 API
 
 With the release of CAPI 1.79.0, we introduced the Revisions feature MVP.  When you enable Revisions for your app, Cloud Controller will create a new Revision any time new code, environment variables, or process commands are changed and deployed.  Previously, Cloud Foundry did not keep a record of an application's history.  With Revisions, you can now see what changed with your application, and when.  Perhaps more importantly, if you find that your most recent deployment contained a serious bug, you can now rollback to a previous "good" version [version].
 
