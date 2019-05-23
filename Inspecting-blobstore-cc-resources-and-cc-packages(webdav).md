@@ -1,7 +1,9 @@
-```
 dora:
 * source code
 * vendor packages (tar)
+```
+z dora
+tree
 .
 ├── Gemfile
 ├── dora.rb
