@@ -1,6 +1,4 @@
-dora:
-* source code
-* vendor packages (tar)
+dora app includes both source code and vendored packages
 ```
 z dora
 tree
