@@ -1,0 +1,225 @@
+# CAPI v2 ⇒ v3 Upgrade Guide
+
+This document is intended to help client authors upgrade from Cloud Foundry's v2 API to the v3 API. 
+
+When moving to the v3 API, it is important to understand that the v3 API is backed by the same data as the v2 API. Though resources may be presented differently and have different interaction patterns, the internal state of CF will be the same across both APIs.
+
+For more detailed information about the current state of the v3 API, check out the [v3 API docs](http://v3-apidocs.cloudfoundry.org/).
+
+If you have questions, need help, or want to chat about the upgrade process, please reach out to us in [Cloud Foundry Slack](https://cloudfoundry.slack.com/messages/C07C04W4Q).
+
+## Conceptual Changes
+
+### App Sub-Resources
+
+The v2 API rolls up several resources into its representation of an "app":
+1. **Packages:** Source assets for the application
+2. **Droplets:** Staged, executable assets for the application 
+3. **Builds:** Configuration for how to stage the package into a droplet
+4. **Processes:** Configuration for how to run the droplet
+
+On v3 we are now exposing these resources on the API to provide more visibility and enable more complicated workflows. For example:
+
+1. Staging a previous package into a new droplet
+2. Rolling back to a previous droplet
+3. Staging a droplet to run a task, without running any processes
+4. Running multiple different processes from a single droplet (for example: a web process and a worker process)
+
+Here are some examples of implications for clients:
+
+1. The app resource contains much less information about the application as a whole
+2. An application can have multiple processes, each with their own start command, scale, and stats.
+3. An application might not be running with its most recent package or droplet 
+
+### Asynchronous Operations
+
+Unlike v2, clients cannot opt-in for asynchronous responses from endpoints. Instead, endpoints that require asynchronous processing will return `202 Accepted` with a Location header pointing to the job resource to poll. Endpoints that do not require asynchronous processing, will respond synchronously.
+
+### Errors
+
+The v3 API returns an array of errors instead of a single error. 
+
+Example:
+```
+GET /v2/apps/not-found
+{
+   "description": "The app could not be found: not-found",
+   "error_code": "CF-AppNotFound",
+   "code": 100004
+}
+```
+
+```
+GET /v3/apps/not-found
+{
+   "errors": [
+      {
+         "detail": "App not found",
+         "title": "CF-ResourceNotFound",
+         "code": 10010
+      }
+   ]
+}
+```
+Clients may wish to display all returned errors.
+
+### Filtering
+
+Filtering resources no longer uses v2's query syntax. Instead, filters are specified as individual query parameters.
+
+For example:
+```
+GET /v2/apps?q=name+IN+dora,broker;stack:cflinuxfs3
+```
+```
+GET /v3/apps?names=dora,broker&stacks=cflinuxfs3
+```
+
+### Including Associated Resources
+
+The `inline-relations-depth` parameter is no longer supported on v3. Instead, resources can support the `include` parameter to selectively include associated resources in the response body.
+
+For example, here is how you include an app's space in the response:
+```
+cf curl /v3/apps/:guid?include=space
+```
+
+## New Concepts
+
+### Actions
+
+Actions are API requests that are expected to immediately initiate change within the Cloud Foundry runtime. This is differentiated from requests which update a record, but require additional updates — such as restarting an app — to cause changes to a resource to take affect.
+
+Example:
+```
+POST /v3/apps/:guid/actions/start
+```
+
+### Links
+
+Links provide URLs to associated resources, relationships, and actions for a resource. 
+
+Example:
+```
+GET /v3/apps/:guid
+{
+  ...
+  "links": {
+    "self": {
+      "href": "http://api.example.com/v3/apps/:guid"
+    },
+    "space": {
+      "href": "http://api.example.com/v3/spaces/:space_guid"
+    }
+  }
+}
+```
+
+### Metadata
+
+Metadata allows you to tag and query certain API Resources with information that does not directly affect its functionality.
+
+For more details and usage examples, see the [v3 API docs](https://v3-apidocs.cloudfoundry.org/) or [official CF docs](https://docs.cloudfoundry.org/adminguide/metadata.html).
+
+Example:
+```
+GET /v3/resource/:guid
+{
+  ...
+  "metadata": {
+    "labels": {
+      "environment": "production",
+      "internet-facing": "false"
+    },
+    "annotations": {
+      "contacts": "Bill tel(1111111) email(bill@fixme)"
+    }
+  }
+}
+```
+
+### Relationships
+
+Relationships represent associations between resources. They can be used to create, read, update, and delete these associations.
+
+Example:
+```
+GET /v3/books/:guid
+{
+  ...
+  "relationships": {
+    "publisher": {
+      "data": { "guid": "publisher-guid" }
+    }
+  }
+}
+```
+
+## Resource Mapping
+
+This table shows what v3 resources, each v2 resource maps to. Note that some v2 resources have split into multiple v3 resources, and some v2 resources have been combined into a single resource on v3. Some of these resources are currently under active development, so these mappings may change.
+
+|**V2 Resource(s)**|**V3 Resource(s)**|
+|-|-|
+|Apps|Apps, Builds, Droplets, Packages, Processes|
+|Buildpacks|Buildpacks|
+|Domains, Shared Domains, Private Domains|Domains|
+|Environment Variable Groups|Environment Variable Groups|
+|Events|Audit Events|
+|Feature Flags|Feature Flags|
+|Jobs|Jobs|
+|Organizations|Organizations|
+|Quota Definitions|Organization Quotas|
+|Resource Matches|Resource Matches|
+|Routes, Route Mappings|Routes|
+|Security Groups|Security Groups|
+|Service Bindings, Service Keys|Service Keys|
+|Service Brokers|Service Brokers|
+|Service Instances, User-Provided Service Instances|Service Instances|
+|Spaces|Spaces|
+|Space Quota Definitions|Space Quotas|
+|Stacks|Stacks|
+|Usage Events|Usage Events|
+|Users|Roles, Users|
+
+## New Resources
+
+The v3 API introduces new resources that are not available on the v2 API. Below are brief descriptions of these resources. This is not intended to be an exhaustive list and may not be updated as new resources are added to v3.
+
+> **Note:** Some of these resources may still be experimental and are subject to change or removal without warning. Check the [v3 API docs](http://v3-apidocs.cloudfoundry.org/) for up-to-date information on what resources are experimental.
+
+### App Features
+
+App features support enabling/disabling behaviors for an individual app.
+
+### Deployments
+
+Deployments are objects that manage updates to applications with zero downtime.
+
+### Isolation Segments
+
+Isolation Segments provide dedicated pools of resources to which apps can be deployed to isolate workloads.
+
+### Manifests
+
+Manifests are a method for providing bulk configuration to applications and other resources in a space.
+
+### Revisions
+
+Revisions represent code used by an application at a specific time. The most recent revision for a running application represents code and configuration currently running in Cloud Foundry.
+
+### Sidecars
+
+Sidecars are additional programs that are run in the same container as a process.
+
+### Tasks
+
+Tasks are one-off jobs that are intended to execute a droplet, stop, and be cleaned up, freeing up resources.
+
+Examples of this include database migrations and running batch jobs.
+
+## Useful Links
+1. [V3 API Docs](https://v3-apidocs.cloudfoundry.org/)
+2. [V3 API Proposals](https://docs.google.com/document/d/1g48YPBfwXT8kNrJYroBNkhlCtROe53INEEzvhQaAUOI)
+3. [CAPI Slack Channel](https://cloudfoundry.slack.com/messages/C07C04W4Q)
+
