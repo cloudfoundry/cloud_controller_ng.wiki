@@ -206,7 +206,7 @@ Manifests are a method for providing bulk configuration to applications and othe
 
 ### Revisions
 
-Revisions represent code used by an application at a specific time. The most recent revision for a running application represents code and configuration currently running in Cloud Foundry.
+Revisions represent code and configuration used by an application at a specific time. The most recent revision for a running application represents the code and configuration currently running in Cloud Foundry.
 
 ### Sidecars
 
