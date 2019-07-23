@@ -96,7 +96,7 @@ cf curl /v3/apps/:guid?include=space
 
 ### Actions
 
-Actions are API requests that are expected to immediately initiate change within the Cloud Foundry runtime. This is differentiated from requests which update a record, but require additional updates — such as restarting an app — to cause changes to a resource to take affect.
+Actions are API requests that are expected to immediately initiate change within the Cloud Foundry runtime. This is differentiated from requests which update a record, but require additional updates — such as restarting an app — to cause changes to a resource to take effect.
 
 Example:
 ```
@@ -125,9 +125,9 @@ GET /v3/apps/:guid
 
 ### Metadata
 
-Metadata allows you to tag and query certain API Resources with information that does not directly affect its functionality.
+Metadata allows you to tag and query certain API resources with information that does not directly affect its functionality.
 
-For more details and usage examples, see the [v3 API docs](https://v3-apidocs.cloudfoundry.org/) or [official CF docs](https://docs.cloudfoundry.org/adminguide/metadata.html).
+For more details and usage examples, see the [v3 API docs](https://v3-apidocs.cloudfoundry.org#metadata) or [official CF docs](https://docs.cloudfoundry.org/adminguide/metadata.html).
 
 Example:
 ```
