@@ -46,7 +46,8 @@ An example of an asynchronous endpoint is the [delete app endpoint](https://v3-a
 The v3 API returns an array of errors instead of a single error. 
 
 Example:
-```
+
+```http
 GET /v2/apps/not-found
 {
    "description": "The app could not be found: not-found",
@@ -55,7 +56,7 @@ GET /v2/apps/not-found
 }
 ```
 
-```
+```http
 GET /v3/apps/not-found
 {
    "errors": [
@@ -74,10 +75,10 @@ Clients may wish to display all returned errors.
 Filtering resources no longer uses v2's query syntax. Instead, filters are specified as individual query parameters.
 
 For example:
-```
+```http
 GET /v2/apps?q=name+IN+dora,broker;stack:cflinuxfs3
 ```
-```
+```http
 GET /v3/apps?names=dora,broker&stacks=cflinuxfs3
 ```
 
@@ -99,7 +100,7 @@ cf curl /v3/apps/:guid?include=space
 Actions are API requests that are expected to immediately initiate change within the Cloud Foundry runtime. This is differentiated from requests which update a record, but require additional updates — such as restarting an app — to cause changes to a resource to take effect.
 
 Example:
-```
+```http
 POST /v3/apps/:guid/actions/start
 ```
 
@@ -108,10 +109,10 @@ POST /v3/apps/:guid/actions/start
 Links provide URLs to associated resources, relationships, and actions for a resource. 
 
 Example:
-```
+```http
 GET /v3/apps/:guid
 {
-  ...
+  "...": "...",
   "links": {
     "self": {
       "href": "http://api.example.com/v3/apps/:guid"
@@ -130,10 +131,10 @@ Metadata allows you to tag and query certain API resources with information that
 For more details and usage examples, see the [v3 API docs](https://v3-apidocs.cloudfoundry.org#metadata) or [official CF docs](https://docs.cloudfoundry.org/adminguide/metadata.html).
 
 Example:
-```
+```http
 GET /v3/resource/:guid
 {
-  ...
+  "...": "...",
   "metadata": {
     "labels": {
       "environment": "production",
@@ -151,10 +152,10 @@ GET /v3/resource/:guid
 Relationships represent associations between resources. They can be used to create, read, update, and delete these associations.
 
 Example:
-```
+```http
 GET /v3/books/:guid
 {
-  ...
+  "...": "...",
   "relationships": {
     "publisher": {
       "data": { "guid": "publisher-guid" }
