@@ -6,6 +6,13 @@ For more detailed information about the current state of the V3 API, check out t
 
 If you have questions, need help, or want to chat about the upgrade process, please reach out to us in [Cloud Foundry Slack](https://cloudfoundry.slack.com/messages/C07C04W4Q).
 
+**Jump to:**
+- [Conceptual Changes](#conceptual-changes)
+- [New Concepts](#new-concepts)
+- [Changed Resources](#changed-resources)
+- [New Resources](#new-resources)
+- [Useful Links](#useful-links)
+
 ## Conceptual Changes
 
 ### App Sub-Resources
@@ -37,7 +44,7 @@ For clients that want to report the outcome of an asynchronous operation, the ex
 
 An example of an asynchronous endpoint is the [delete app endpoint](https://v3-apidocs.cloudfoundry.org#delete-an-app).
 
-[Read more about the V3 job resource.](https://v3-apidocs.cloudfoundry.org#jobs)
+Read more about [the job resource](https://v3-apidocs.cloudfoundry.org#jobs).
 
 ### Errors
 
@@ -91,7 +98,7 @@ A few common filters have been renamed in V3:
 
 *In V3, order is ascending by default. Prefix the `order_by` value with `-` to make it descending. For example, `?order_by=-name` would order a list of resources by `name` in descending order.
 
-[Read more about filtering in V3.](https://v3-apidocs.cloudfoundry.org#filtering)
+Read more about [filtering in V3](https://v3-apidocs.cloudfoundry.org#filtering).
 
 ### Including Associated Resources
 
@@ -102,7 +109,7 @@ For example, here is how you include an app's space in the response:
 cf curl /v3/apps/:guid?include=space
 ```
 
-[Read more about the `include` parameter.](https://v3-apidocs.cloudfoundry.org#include)
+Read more about [the `include` parameter](https://v3-apidocs.cloudfoundry.org#include).
 
 ## New Concepts
 
@@ -175,7 +182,7 @@ GET /v3/books/:guid
 }
 ```
 
-## Resource Mapping
+## Changed Resources
 
 This table shows what V3 resources, each V2 resource maps to. Note that some V2 resources have split into multiple V3 resources, and some V2 resources have been combined into a single resource on V3. Some of these resources are currently under active development, so these mappings may change.
 
@@ -202,6 +209,14 @@ This table shows what V3 resources, each V2 resource maps to. Note that some V2 
 |Usage Events|Usage Events|
 |Users|Roles, Users|
 
+### Routes in V3
+
+In V2, the route resource represented a URL that could be mapped to an app, and the route mapping resource represented a mapping between a route and an app.
+
+In V3, these concepts have been collapsed into a single route resource. Now, a route can have one or more "destinations" listed on it. These represent a mapping from the route to a resource that can serve traffic (e.g. a process of an app).
+
+Read more about [routes and destinations](http://v3-apidocs.cloudfoundry.org#routes).
+
 ## New Resources
 
 The V3 API introduces new resources that are not available on the V2 API. Below are brief descriptions of these resources. This is not intended to be an exhaustive list and may not be updated as new resources are added to V3.
@@ -212,25 +227,37 @@ The V3 API introduces new resources that are not available on the V2 API. Below 
 
 App features support enabling/disabling behaviors for an individual app.
 
+Read more about the [app feature resource](https://v3-apidocs.cloudfoundry.org#app-features).
+
 ### Deployments
 
 Deployments are objects that manage updates to applications with zero downtime.
 
+Read more about the [deployment resource](https://v3-apidocs.cloudfoundry.org#deployments).
+
 ### Isolation Segments
 
-Isolation Segments provide dedicated pools of resources to which apps can be deployed to isolate workloads.
+Isolation segments provide dedicated pools of resources to which apps can be deployed to isolate workloads.
+
+Read more about the [isolation segment resource](https://v3-apidocs.cloudfoundry.org#isolation-segments).
 
 ### Manifests
 
 Manifests are a method for providing bulk configuration to applications and other resources in a space.
 
+Read more about the [app manifest](https://v3-apidocs.cloudfoundry.org#app-manifest) and [space manifest](https://v3-apidocs.cloudfoundry.org#space-manifest) resources.
+
 ### Revisions
 
 Revisions represent code and configuration used by an application at a specific time. The most recent revision for a running application represents the code and configuration currently running in Cloud Foundry.
 
+Read more about the [revision resource](https://v3-apidocs.cloudfoundry.org#revisions).
+
 ### Sidecars
 
 Sidecars are additional programs that are run in the same container as a process.
+
+Read more about the [sidecar resource](https://v3-apidocs.cloudfoundry.org#sidecars).
 
 ### Tasks
 
@@ -238,13 +265,7 @@ Tasks are one-off jobs that are intended to execute a droplet, stop, and be clea
 
 Examples of this include database migrations and running batch jobs.
 
-## Routes in V3
-
-In V2, the route resource represented a URL that could be mapped to an app, and the route mapping resource represented a mapping between a route and an app.
-
-In V3, these concepts have been collapsed into a single route resource. Now, a route can have one or more "destinations" listed on it. These represent a mapping from the route to a resource that can serve traffic (e.g. a process of an app).
-
-[Read more about routes and destinations.](http://v3-apidocs.cloudfoundry.org#routes)
+Read more about the [task resource](https://v3-apidocs.cloudfoundry.org#tasks).
 
 ## Useful Links
 
