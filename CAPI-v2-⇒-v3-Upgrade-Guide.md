@@ -1,5 +1,3 @@
-# CAPI v2 ⇒ v3 Upgrade Guide
-
 This document is intended to help client authors upgrade from Cloud Foundry's v2 API to the v3 API. 
 
 When moving to the v3 API, it is important to understand that the v3 API is backed by the same data as the v2 API. Though resources may be presented differently and have different interaction patterns, the internal state of CF will be the same across both APIs.
