@@ -1,8 +1,8 @@
-This document is intended to help client authors upgrade from Cloud Foundry's v2 API to the v3 API. 
+This document is intended to help client authors upgrade from Cloud Foundry's V2 API to the V3 API. 
 
-When moving to the v3 API, it is important to understand that the v3 API is backed by the same data as the v2 API. Though resources may be presented differently and have different interaction patterns, the internal state of CF will be the same across both APIs.
+When moving to the v3 API, it is important to understand that the V3 API is backed by the same data as the V2 API. Though resources may be presented differently and have different interaction patterns, the internal state of CF will be the same across both APIs.
 
-For more detailed information about the current state of the v3 API, check out the [v3 API docs](http://v3-apidocs.cloudfoundry.org/).
+For more detailed information about the current state of the V3 API, check out the [v3 API docs](http://v3-apidocs.cloudfoundry.org/).
 
 If you have questions, need help, or want to chat about the upgrade process, please reach out to us in [Cloud Foundry Slack](https://cloudfoundry.slack.com/messages/C07C04W4Q).
 
@@ -10,13 +10,13 @@ If you have questions, need help, or want to chat about the upgrade process, ple
 
 ### App Sub-Resources
 
-The v2 API rolls up several resources into its representation of an "app":
+The V2 API rolls up several resources into its representation of an "app":
 1. **Packages:** Source assets for the application
 2. **Droplets:** Staged, executable assets for the application 
 3. **Builds:** Configuration for how to stage the package into a droplet
 4. **Processes:** Configuration for how to run the droplet
 
-On v3 we are now exposing these resources on the API to provide more visibility and enable more complicated workflows. For example:
+On V3 we are now exposing these resources on the API to provide more visibility and enable more complicated workflows. For example:
 
 1. Staging a previous package into a new droplet
 2. Rolling back to a previous droplet
@@ -31,7 +31,7 @@ Here are some examples of implications for clients:
 
 ### Asynchronous Operations
 
-Unlike v2, clients cannot opt-in for asynchronous responses from endpoints. Instead, endpoints that require asynchronous processing will return `202 Accepted` with a Location header pointing to the job resource to poll. Endpoints that do not require asynchronous processing, will respond synchronously.
+Unlike V2, clients cannot opt-in for asynchronous responses from endpoints. Instead, endpoints that require asynchronous processing will return `202 Accepted` with a Location header pointing to the job resource to poll. Endpoints that do not require asynchronous processing, will respond synchronously.
 
 For clients that want to report the outcome of an asynchronous operation, the expected pattern is to poll the job in the Location header until its `state` is no longer `PROCESSING`. If the job ends up `FAILED`, the `errors` field will contain any errors that occurred during the operation.
 
@@ -70,7 +70,7 @@ Clients may wish to display all returned errors.
 
 ### Filtering
 
-Filtering resources no longer uses v2's query syntax. Instead, filters are specified as individual query parameters.
+Filtering resources no longer uses V2's query syntax. Instead, filters are specified as individual query parameters.
 
 For example:
 ```http
@@ -80,9 +80,11 @@ GET /v2/apps?q=name+IN+dora,broker;stack:cflinuxfs3
 GET /v3/apps?names=dora,broker&stacks=cflinuxfs3
 ```
 
+[Read more about filtering in V3.](https://v3-apidocs.cloudfoundry.org#filtering)
+
 ### Including Associated Resources
 
-The `inline-relations-depth` parameter is no longer supported on v3. Instead, some resources support the `include` parameter to selectively include associated resources in the response body.
+The `inline-relations-depth` parameter is no longer supported on V3. Instead, some resources support the `include` parameter to selectively include associated resources in the response body.
 
 For example, here is how you include an app's space in the response:
 ```
@@ -126,7 +128,7 @@ GET /v3/apps/:guid
 
 Metadata allows you to tag and query certain API resources with information that does not directly affect its functionality.
 
-For more details and usage examples, see the [v3 API docs](https://v3-apidocs.cloudfoundry.org#metadata) or [official CF docs](https://docs.cloudfoundry.org/adminguide/metadata.html).
+For more details and usage examples, see the [V3 API docs](https://v3-apidocs.cloudfoundry.org#metadata) or [official CF docs](https://docs.cloudfoundry.org/adminguide/metadata.html).
 
 Example:
 ```http
@@ -164,10 +166,10 @@ GET /v3/books/:guid
 
 ## Resource Mapping
 
-This table shows what v3 resources, each v2 resource maps to. Note that some v2 resources have split into multiple v3 resources, and some v2 resources have been combined into a single resource on v3. Some of these resources are currently under active development, so these mappings may change.
+This table shows what V3 resources, each V2 resource maps to. Note that some V2 resources have split into multiple V3 resources, and some V2 resources have been combined into a single resource on V3. Some of these resources are currently under active development, so these mappings may change.
 
-|**V2 Resource(s)**|**V3 Resource(s)**|
-|-|-|
+|**V2 Resource(s)**|**V3 Resource(s)**|**Details**|
+|-|-|-|
 |Apps|Apps, Builds, Droplets, Packages, Processes|
 |Buildpacks|Buildpacks|
 |Domains, Shared Domains, Private Domains|Domains|
@@ -178,7 +180,7 @@ This table shows what v3 resources, each v2 resource maps to. Note that some v2 
 |Organizations|Organizations|
 |Quota Definitions|Organization Quotas|
 |Resource Matches|Resource Matches|
-|Routes, Route Mappings|Routes|
+|Routes, Route Mappings|Routes|[Routes in V3](#routes-in-v3)|
 |Security Groups|Security Groups|
 |Service Bindings, Service Keys|Service Keys|
 |Service Brokers|Service Brokers|
@@ -191,9 +193,9 @@ This table shows what v3 resources, each v2 resource maps to. Note that some v2 
 
 ## New Resources
 
-The v3 API introduces new resources that are not available on the v2 API. Below are brief descriptions of these resources. This is not intended to be an exhaustive list and may not be updated as new resources are added to v3.
+The V3 API introduces new resources that are not available on the V2 API. Below are brief descriptions of these resources. This is not intended to be an exhaustive list and may not be updated as new resources are added to V3.
 
-> **Note:** Some of these resources may still be experimental and are subject to change or removal without warning. Check the [v3 API docs](http://v3-apidocs.cloudfoundry.org/) for up-to-date information on what resources are experimental.
+> **Note:** Some of these resources may still be experimental and are subject to change or removal without warning. Check the [V3 API docs](http://v3-apidocs.cloudfoundry.org/) for up-to-date information on what resources are experimental.
 
 ### App Features
 
@@ -225,8 +227,16 @@ Tasks are one-off jobs that are intended to execute a droplet, stop, and be clea
 
 Examples of this include database migrations and running batch jobs.
 
+## Routes in V3
+
+In V2, the route resource represented a URL that could be mapped to an app, and the route mapping resource represented a mapping between a route and an app.
+
+In V3, these concepts have been collapsed into a single route resource. Now, a route can have one or more "destinations" listed on it. These represent a mapping from the route to a resource that can serve traffic (e.g. a process of an app).
+
+[Read more about routes and destinations.](http://v3-apidocs.cloudfoundry.org#routes)
+
 ## Useful Links
+
 1. [V3 API Docs](https://v3-apidocs.cloudfoundry.org/)
 2. [V3 API Proposals](https://docs.google.com/document/d/1g48YPBfwXT8kNrJYroBNkhlCtROe53INEEzvhQaAUOI)
 3. [CAPI Slack Channel](https://cloudfoundry.slack.com/messages/C07C04W4Q)
-
