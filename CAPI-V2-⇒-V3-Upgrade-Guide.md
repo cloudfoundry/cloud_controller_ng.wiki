@@ -1,6 +1,6 @@
 This document is intended to help client authors upgrade from Cloud Foundry's V2 API to the V3 API. 
 
-When moving to the v3 API, it is important to understand that the V3 API is backed by the same data as the V2 API. Though resources may be presented differently and have different interaction patterns, the internal state of CF will be the same across both APIs.
+When moving to the V3 API, it is important to understand that the V3 API is backed by the same data as the V2 API. Though resources may be presented differently and have different interaction patterns, the internal state of CF will be the same across both APIs.
 
 For more detailed information about the current state of the V3 API, check out the [v3 API docs](http://v3-apidocs.cloudfoundry.org/).
 
@@ -37,11 +37,11 @@ For clients that want to report the outcome of an asynchronous operation, the ex
 
 An example of an asynchronous endpoint is the [delete app endpoint](https://v3-apidocs.cloudfoundry.org#delete-an-app).
 
-[Read more about the v3 job resource.](https://v3-apidocs.cloudfoundry.org#jobs)
+[Read more about the V3 job resource.](https://v3-apidocs.cloudfoundry.org#jobs)
 
 ### Errors
 
-The v3 API returns an array of errors instead of a single error. 
+The V3 API returns an array of errors instead of a single error. 
 
 Example:
 
