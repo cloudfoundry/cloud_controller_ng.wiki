@@ -35,6 +35,12 @@ Here are some examples of implications for clients:
 
 Unlike v2, clients cannot opt-in for asynchronous responses from endpoints. Instead, endpoints that require asynchronous processing will return `202 Accepted` with a Location header pointing to the job resource to poll. Endpoints that do not require asynchronous processing, will respond synchronously.
 
+For clients that want to report the outcome of an asynchronous operation, the expected pattern is to poll the job in the Location header until its `state` is no longer `PROCESSING`. If the job ends up `FAILED`, the `errors` field will contain any errors that occurred during the operation.
+
+An example of an asynchronous endpoint is the [delete app endpoint](https://v3-apidocs.cloudfoundry.org#delete-an-app).
+
+[Read more about the v3 job resource.](https://v3-apidocs.cloudfoundry.org#jobs)
+
 ### Errors
 
 The v3 API returns an array of errors instead of a single error. 
@@ -77,12 +83,14 @@ GET /v3/apps?names=dora,broker&stacks=cflinuxfs3
 
 ### Including Associated Resources
 
-The `inline-relations-depth` parameter is no longer supported on v3. Instead, resources can support the `include` parameter to selectively include associated resources in the response body.
+The `inline-relations-depth` parameter is no longer supported on v3. Instead, some resources support the `include` parameter to selectively include associated resources in the response body.
 
 For example, here is how you include an app's space in the response:
 ```
 cf curl /v3/apps/:guid?include=space
 ```
+
+[Read more about the `include` parameter.](https://v3-apidocs.cloudfoundry.org#include)
 
 ## New Concepts
 
