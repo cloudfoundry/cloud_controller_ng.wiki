@@ -80,6 +80,17 @@ GET /v2/apps?q=name+IN+dora,broker;stack:cflinuxfs3
 GET /v3/apps?names=dora,broker&stacks=cflinuxfs3
 ```
 
+A few common filters have been renamed in V3:
+
+|V2 filter|V3 filter|
+|-|-|
+|`results-per-page`|`per_page`|
+|`page`|`page`|
+|`order-by`|`order_by`|
+|`order-direction`|N/A*|
+
+*In V3, order is ascending by default. Prefix the `order_by` value with `-` to make it descending. For example, `?order_by=-name` would order a list of resources by `name` in descending order.
+
 [Read more about filtering in V3.](https://v3-apidocs.cloudfoundry.org#filtering)
 
 ### Including Associated Resources
