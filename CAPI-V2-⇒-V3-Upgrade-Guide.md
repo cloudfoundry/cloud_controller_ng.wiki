@@ -190,7 +190,7 @@ This table shows what V3 resources, each V2 resource maps to. Note that some V2 
 |-|-|-|
 |Apps|Apps, Builds, Droplets, Packages, Processes|
 |Buildpacks|Buildpacks|
-|Domains, Shared Domains, Private Domains|Domains|
+|Domains, Shared Domains, Private Domains|Domains|[Domains in V3](#domains-in-v3)|
 |Environment Variable Groups|Environment Variable Groups|
 |Events|Audit Events|
 |Feature Flags|Feature Flags|
@@ -208,6 +208,14 @@ This table shows what V3 resources, each V2 resource maps to. Note that some V2 
 |Stacks|Stacks|
 |Usage Events|Usage Events|
 |Users|Roles, Users|
+
+### Domains in V3
+
+In V2, there were two types of domains exposed via different endpoints: private domains and shared domains.
+
+In V3, there is only one domain resource. A domain is "shared" if it has an "owning organization", which is the organization in which the domain is accessible. This is represented as a relationship to this organization. A domain is "private" if it doesn't have this relationship.
+
+Read more about the [domain resource](http://v3-apidocs.cloudfoundry.org#domains).
 
 ### Routes in V3
 
