@@ -68,11 +68,11 @@
     ROUTE_GUID=[copy route's GUID under metadata->guid of the last response]
     ```
 
-1. Map the route to your app ([docs](http://v3-apidocs.cloudfoundry.org/version/release-candidate/index.html#create-a-route-mapping)):
+1. Map the route to your app ([docs](http://v3-apidocs.cloudfoundry.org/version/release-candidate/index.html#insert-destinations-for-a-route)):
 
     ```
-    ROUTE_MAPPING=$(printf '{"relationships": {"route": {"guid": "%s"}, "app": {"guid": "%s"} } }' "$ROUTE_GUID" "$APP_GUID")
-    cf curl /v3/route_mappings -X POST -d "$ROUTE_MAPPING"
+    DESTINATION=$(printf '{"destinations" : [ {"app": {"guid": "%s"}  }  ]  } ' "$APP_GUID")
+cf curl /v3/routes/$ROUTE_GUID/destinations -X POST -d "$DESTINATION"
     ```
 
 1. Start your app ([docs](http://v3-apidocs.cloudfoundry.org/version/release-candidate/index.html#start-an-app)):
