@@ -225,6 +225,12 @@ In V3, these concepts have been collapsed into a single route resource. Now, a r
 
 Read more about [routes and destinations](http://v3-apidocs.cloudfoundry.org#routes).
 
+### Users in V3
+
+A [user](http://v3-apidocs.cloudfoundry.org#users) can log into a foundation but little else until they have been assigned [roles](http://v3-apidocs.cloudfoundry.org#roles) (privileges).
+
+In V2, roles were assigned by the respective organization and space endpoints; however, in V3 roles have a dedicated endpoint: `/v3/roles`. This has changed the manner in which roles are assigned. For example, in V2, to assign a user the `org-manager` role, one would `PUT /v2/organizations/:org_guid/managers/:user_id`; however, in V3, one would `POST /v3/roles` with a JSON body describing role, user, and space or organization assigned.
+
 ## New Resources
 
 The V3 API introduces new resources that are not available on the V2 API. Below are brief descriptions of these resources. This is not intended to be an exhaustive list and may not be updated as new resources are added to V3.
