@@ -207,7 +207,7 @@ This table shows what V3 resources, each V2 resource maps to. Note that some V2 
 |Space Quota Definitions|Space Quotas|
 |Stacks|Stacks|
 |Usage Events|Usage Events|
-|Users|Roles, Users|
+|Users|Roles, Users|[Users and Roles in V3](#users-and-roles-in-v3)|
 
 ### Domains in V3
 
@@ -225,11 +225,14 @@ In V3, these concepts have been collapsed into a single route resource. Now, a r
 
 Read more about [routes and destinations](http://v3-apidocs.cloudfoundry.org#routes).
 
-### Users in V3
+### Users and Roles in V3
 
-A [user](http://v3-apidocs.cloudfoundry.org#users) can log into a foundation but little else until they have been assigned [roles](http://v3-apidocs.cloudfoundry.org#roles) (privileges).
+The user resource remains largely unchanged from the v2 API. On v2, `GET /v2/users` was restricted to admins, and other users needed to use nested endpoints (`GET /v2/organizations/:guid/user` and `GET /v2/spaces/:guid/user`) to view user resources. On v3, `GET /v3/users` is now available for all users, similar to other resources. Note that this does not change what user resources are visible.
 
-In V2, roles were assigned by the respective organization and space endpoints; however, in V3 roles have a dedicated endpoint: `/v3/roles`. This has changed the manner in which roles are assigned. For example, in V2, to assign a user the `org-manager` role, one would `PUT /v2/organizations/:org_guid/managers/:user_id`; however, in V3, one would `POST /v3/roles` with a JSON body describing role, user, and space or organization assigned.
+In V2, roles were modeled as associations between organization and space endpoints. In V3, roles have a dedicated resource: `/v3/roles`. This has changed the manner in which roles are assigned. For example, in V2, to assign a user the `org_manager` role, one would `PUT /v2/organizations/:org_guid/managers/:user_id`. In V3, one would `POST /v3/roles` with the role type and relationships to the user and organization.
+
+Read more about [users](http://v3-apidocs.cloudfoundry.org#users) and [roles](http://v3-apidocs.cloudfoundry.org#roles).
+
 
 ## New Resources
 
