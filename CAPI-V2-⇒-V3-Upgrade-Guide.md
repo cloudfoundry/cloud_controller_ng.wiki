@@ -1,4 +1,4 @@
-This document is intended to help client authors upgrade from Cloud Foundry's V2 API to the V3 API. 
+This document is intended to help client authors upgrade from Cloud Foundry's V2 API to the V3 API.
 
 When moving to the V3 API, it is important to understand that the V3 API is backed by the same data as the V2 API. Though resources may be presented differently and have different interaction patterns, the internal state of CF will be the same across both APIs.
 
@@ -7,184 +7,15 @@ For more detailed information about the current state of the V3 API, check out t
 If you have questions, need help, or want to chat about the upgrade process, please reach out to us in [Cloud Foundry Slack](https://cloudfoundry.slack.com/messages/C07C04W4Q).
 
 **Jump to:**
+- [Changed Resources](#changed-resources)
 - [Conceptual Changes](#conceptual-changes)
 - [New Concepts](#new-concepts)
-- [Changed Resources](#changed-resources)
 - [New Resources](#new-resources)
 - [Useful Links](#useful-links)
 
-## Conceptual Changes
-
-### App Sub-Resources
-
-The V2 API rolls up several resources into its representation of an "app":
-1. **Packages:** Source assets for the application
-2. **Droplets:** Staged, executable assets for the application 
-3. **Builds:** Configuration for how to stage the package into a droplet
-4. **Processes:** Configuration for how to run the droplet
-
-On V3 we are now exposing these resources on the API to provide more visibility and enable more complicated workflows. For example:
-
-1. Staging a previous package into a new droplet
-2. Rolling back to a previous droplet
-3. Staging a droplet to run a task, without running any processes
-4. Running multiple different processes from a single droplet (for example: a web process and a worker process)
-
-Here are some examples of implications for clients:
-
-1. The app resource contains much less information about the application as a whole
-2. An application can have multiple processes, each with their own start command, scale, and stats.
-3. An application might not be running with its most recent package or droplet 
-
-### Asynchronous Operations
-
-Unlike V2, clients cannot opt-in for asynchronous responses from endpoints. Instead, endpoints that require asynchronous processing will return `202 Accepted` with a Location header pointing to the job resource to poll. Endpoints that do not require asynchronous processing, will respond synchronously.
-
-For clients that want to report the outcome of an asynchronous operation, the expected pattern is to poll the job in the Location header until its `state` is no longer `PROCESSING`. If the job ends up `FAILED`, the `errors` field will contain any errors that occurred during the operation.
-
-An example of an asynchronous endpoint is the [delete app endpoint](https://v3-apidocs.cloudfoundry.org#delete-an-app).
-
-Read more about [the job resource](https://v3-apidocs.cloudfoundry.org#jobs).
-
-### Errors
-
-The V3 API returns an array of errors instead of a single error. 
-
-Example:
-
-```http
-GET /v2/apps/not-found
-{
-   "description": "The app could not be found: not-found",
-   "error_code": "CF-AppNotFound",
-   "code": 100004
-}
-```
-
-```http
-GET /v3/apps/not-found
-{
-   "errors": [
-      {
-         "detail": "App not found",
-         "title": "CF-ResourceNotFound",
-         "code": 10010
-      }
-   ]
-}
-```
-Clients may wish to display all returned errors.
-
-### Filtering
-
-Filtering resources no longer uses V2's query syntax. Instead, filters are specified as individual query parameters.
-
-For example:
-```http
-GET /v2/apps?q=name+IN+dora,broker;stack:cflinuxfs3
-```
-```http
-GET /v3/apps?names=dora,broker&stacks=cflinuxfs3
-```
-
-A few common filters have been renamed in V3:
-
-|V2 filter|V3 filter|
-|-|-|
-|`results-per-page`|`per_page`|
-|`page`|`page`|
-|`order-by`|`order_by`|
-|`order-direction`|N/A*|
-
-*In V3, order is ascending by default. Prefix the `order_by` value with `-` to make it descending. For example, `?order_by=-name` would order a list of resources by `name` in descending order.
-
-Read more about [filtering in V3](https://v3-apidocs.cloudfoundry.org#filtering).
-
-### Including Associated Resources
-
-The `inline-relations-depth` parameter is no longer supported on V3. Instead, some resources support the `include` parameter to selectively include associated resources in the response body.
-
-For example, here is how you include an app's space in the response:
-```
-cf curl /v3/apps/:guid?include=space
-```
-
-Read more about [the `include` parameter](https://v3-apidocs.cloudfoundry.org#include).
-
-## New Concepts
-
-### Actions
-
-Actions are API requests that are expected to immediately initiate change within the Cloud Foundry runtime. This is differentiated from requests which update a record, but require additional updates — such as restarting an app — to cause changes to a resource to take effect.
-
-Example:
-```http
-POST /v3/apps/:guid/actions/start
-```
-
-### Links
-
-Links provide URLs to associated resources, relationships, and actions for a resource. 
-
-Example:
-```http
-GET /v3/apps/:guid
-{
-  "...": "...",
-  "links": {
-    "self": {
-      "href": "http://api.example.com/v3/apps/:guid"
-    },
-    "space": {
-      "href": "http://api.example.com/v3/spaces/:space_guid"
-    }
-  }
-}
-```
-
-### Metadata
-
-Metadata allows you to tag and query certain API resources with information that does not directly affect its functionality.
-
-For more details and usage examples, see the [V3 API docs](https://v3-apidocs.cloudfoundry.org#metadata) or [official CF docs](https://docs.cloudfoundry.org/adminguide/metadata.html).
-
-Example:
-```http
-GET /v3/resource/:guid
-{
-  "...": "...",
-  "metadata": {
-    "labels": {
-      "environment": "production",
-      "internet-facing": "false"
-    },
-    "annotations": {
-      "contacts": "Bill tel(1111111) email(bill@fixme)"
-    }
-  }
-}
-```
-
-### Relationships
-
-Relationships represent associations between resources. They can be used to create, read, update, and delete these associations.
-
-Example:
-```http
-GET /v3/books/:guid
-{
-  "...": "...",
-  "relationships": {
-    "publisher": {
-      "data": { "guid": "publisher-guid" }
-    }
-  }
-}
-```
-
 ## Changed Resources
 
-This table shows what V3 resources, each V2 resource maps to. Note that some V2 resources have split into multiple V3 resources, and some V2 resources have been combined into a single resource on V3. Some of these resources are currently under active development, so these mappings may change.
+This table shows how V2 resources map to their respective V3 counterparts. Note that some V2 resources have split into multiple V3 resources, and some V2 resources have been combined into a single resource on V3. As these resources are currently under active development, these mappings may change.
 
 |**V2 Resource(s)**|**V3 Resource(s)**|**Details**|
 |-|-|-|
@@ -232,6 +63,200 @@ The user resource remains largely unchanged from the v2 API. On v2, `GET /v2/use
 In V2, roles were modeled as associations between organization and space endpoints. In V3, roles have a dedicated resource: `/v3/roles`. This has changed the manner in which roles are assigned. For example, in V2, to assign a user the `org_manager` role, one would `PUT /v2/organizations/:org_guid/managers/:user_id`. In V3, one would `POST /v3/roles` with the role type and relationships to the user and organization.
 
 Read more about [users](http://v3-apidocs.cloudfoundry.org#users) and [roles](http://v3-apidocs.cloudfoundry.org#roles).
+
+## Conceptual Changes
+
+### App Sub-Resources
+
+The V2 API rolls up several resources into its representation of an "app":
+1. **Packages:** Source assets for the application
+2. **Droplets:** Staged, executable assets for the application
+3. **Builds:** Configuration for how to stage the package into a droplet
+4. **Processes:** Configuration for how to run the droplet
+
+The V3 API exposes these resources on the API to provide more visibility and enable more complicated workflows. For example:
+
+1. Staging a previous package into a new droplet
+2. Rolling back to a previous droplet
+3. Staging a droplet to run a task, without running any processes
+4. Running multiple different processes from a single droplet (for example: a web process and a worker process)
+
+Here are some examples of implications for clients:
+
+1. The app resource contains much less information about the application as a whole
+2. An application can have multiple processes, each with their own start command, scale, and stats
+3. An application might not be running with its most recent package or droplet
+
+### Asynchronous Operations
+
+Unlike V2, clients cannot opt-in for asynchronous responses from endpoints. Instead, endpoints that require asynchronous processing will return `202 Accepted` with a Location header pointing to the job resource to poll. Endpoints that do not require asynchronous processing will respond synchronously.
+
+For clients that want to report the outcome of an asynchronous operation, the expected pattern is to poll the job in the Location header until its `state` is no longer `PROCESSING`. If the job's `state` is `FAILED`, the `errors` field will contain any errors that occurred during the operation.
+
+An example of an asynchronous endpoint is the [delete app endpoint](https://v3-apidocs.cloudfoundry.org#delete-an-app).
+
+Read more about [the job resource](https://v3-apidocs.cloudfoundry.org#jobs).
+
+### Errors
+
+The V3 API returns an array of errors instead of a single error.
+
+Example:
+
+API V2, when querying a non-existent app, returns a JSON object which describes one error:
+```http
+GET /v2/apps/not-found
+```
+
+```json
+{
+   "description": "The app could not be found: not-found",
+   "error_code": "CF-AppNotFound",
+   "code": 100004
+}
+```
+API V3 returns a JSON object which contains an _array_ of errors:
+```http
+GET /v3/apps/not-found
+```
+
+```json
+{
+   "errors": [
+      {
+         "detail": "App not found",
+         "title": "CF-ResourceNotFound",
+         "code": 10010
+      }
+   ]
+}
+```
+Clients may wish to display all returned errors.
+
+### Filtering
+
+Filtering resources no longer uses V2's query syntax. Instead, filters are specified as individual query parameters.
+
+For example:
+```http
+GET /v2/apps?q=name+IN+dora,broker;stack:cflinuxfs3
+```
+```http
+GET /v3/apps?names=dora,broker&stacks=cflinuxfs3
+```
+
+A few common filters have been renamed in V3:
+
+|V2 filter|V3 filter|
+|-|-|
+|`results-per-page`|`per_page`|
+|`page`|`page`|
+|`order-by`|`order_by`|
+|`order-direction`|N/A<sup>1</sup>|
+
+<sup>1</sup> In V3, order is ascending by default. Prefix the `order_by` value with `-` to make it descending. For example, `?order_by=-name` would order a list of resources by `name` in descending order.
+
+Read more about [filtering in V3](https://v3-apidocs.cloudfoundry.org#filtering).
+
+### Including Associated Resources
+
+The `inline-relations-depth` parameter is no longer supported on V3. Instead, some resources support the `include` parameter to selectively include associated resources in the response body.
+
+For example, to include an app's space in the response:
+```
+cf curl /v3/apps/:guid?include=space
+```
+
+Read more about [the `include` parameter](https://v3-apidocs.cloudfoundry.org#include).
+
+## New Concepts
+
+### Actions
+
+Actions are API requests that are expected to immediately initiate change within the Cloud Foundry runtime. This is differentiated from requests which update a record, but require additional updates—such as restarting an app—to cause changes to a resource to take effect.
+
+Example:
+```http
+POST /v3/apps/:guid/actions/start
+```
+
+### Links
+
+Links provide URLs to associated resources, relationships, and actions for a resource.
+
+Example:
+```http
+GET /v3/apps/:guid
+```
+Returns links to both the app itself and the space in which it resides:
+```json
+{
+  "...": "...",
+  "links": {
+    "self": {
+      "href": "http://api.example.com/v3/apps/:guid"
+    },
+    "space": {
+      "href": "http://api.example.com/v3/spaces/:space_guid"
+    }
+  }
+}
+```
+
+### Metadata
+
+Metadata allows you to tag and query certain API resources with information; metadata does not affect the resource's functionality.
+
+For more details and usage examples, see the [V3 API docs](https://v3-apidocs.cloudfoundry.org#metadata) or [official CF docs](https://docs.cloudfoundry.org/adminguide/metadata.html).
+
+Note that metadata consists of two keys, `labels` and `annotations`, each of which consists of key-value pairs. API V3 allows filtering by labels (see [label_selector](https://v3-apidocs.cloudfoundry.org/#labels-and-selectors)) but not by annotations.
+
+Example:
+```http
+GET /v3/resource/:guid
+```
+Returns metadata.
+```json
+{
+  "...": "...",
+  "metadata": {
+    "labels": {
+      "environment": "production",
+      "internet-facing": "false"
+    },
+    "annotations": {
+      "contacts": "Bill tel(1111111) email(bill@fixme)"
+    }
+  }
+}
+```
+
+### Relationships
+
+Relationships represent associations between resources: For example, every space belongs in an organization, and every app belongs in a space. The V3 API can create, read, update, and delete these associations.
+
+For example, when creating an app, one can specify its relation to a space:
+
+```http
+POST /v3/apps
+```
+With the following body we define the app's relationship to its space:
+```json
+{
+  "name": "blah",
+  "relationships": {
+   "space": { "data": { "guid": "1234" }}
+  }
+}
+```
+
+One can retrieve or update a resource's relationships. For example, to retrieve an app's relationship to its space:
+
+```http
+GET /v3/apps/:app_guid/relationships/space
+```
+
+For more information, refer to the [V3 API docs](https://v3-apidocs.cloudfoundry.org/#relationships).
 
 
 ## New Resources
@@ -286,6 +311,6 @@ Read more about the [task resource](https://v3-apidocs.cloudfoundry.org#tasks).
 
 ## Useful Links
 
-1. [V3 API Docs](https://v3-apidocs.cloudfoundry.org/)
+1. [V3 API docs](https://v3-apidocs.cloudfoundry.org/)
 2. [V3 API Proposals](https://docs.google.com/document/d/1g48YPBfwXT8kNrJYroBNkhlCtROe53INEEzvhQaAUOI)
 3. [CAPI Slack Channel](https://cloudfoundry.slack.com/messages/C07C04W4Q)
