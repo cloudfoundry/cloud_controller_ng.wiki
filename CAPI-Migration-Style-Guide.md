@@ -164,3 +164,12 @@ end
 ```
 
 So when we drop a column we not rely on auto-removal. We should ensure that the indexes (and potentially other things) are cleaned up explicitly so that MySQL and Postgres do not end up being inconsistent.
+
+## Examples of bad migrations
+
+- Migration where we added primary keys to a bunch of tables in a single transaction. Led to deadlocks with Postgres
+  - GitHub issue: https://github.com/cloudfoundry/cloud_controller_ng/issues/1133
+
+- Another migration where we added columns to a bunch of tables in a single transaction. Also led to deadlocks with Postgres:
+  - Initial version of bad migration: https://github.com/cloudfoundry/cloud_controller_ng/blob/master/db/migrations/20191014212939_add_guid_and_timestamps_to_roles_join_tables.rb
+  - Tracker story: https://www.pivotaltracker.com/story/show/170321550
