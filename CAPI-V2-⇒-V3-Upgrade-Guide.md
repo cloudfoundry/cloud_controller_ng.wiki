@@ -1,1 +1,0 @@
-This page has been moved to the [V3 API docs](http://v3-apidocs.cloudfoundry.org/version/release-candidate/#upgrade-guide).
