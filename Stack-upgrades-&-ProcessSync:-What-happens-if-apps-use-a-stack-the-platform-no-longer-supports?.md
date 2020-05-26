@@ -10,12 +10,14 @@
 
 - They continue to exist in CCDB
 - They continue to exist as BBS as Diego DesiredLRPs
-- They continue to run on Diego Cells as Diego ActualLRPs 
-- They continue to be routable
+- They continue to run on Diego Cells as Diego ActualLRPs (?)
+- They continue to be routable (?)
 - They can no longer be updated or created in Diego
   - Updates and creates will result in the error `no compiler defined for requested stack`
   - Any change to the process' `updated_at` will make Diego's DesiredLRP out-of-date
   - The ProcessSync loop will attempt to update all out-of-date DesiredLRPs
+- Because the domain is unfresh:
+  - They can be deleted in the CF API, but Diego will not stop running their ActualLRPs (?)
 
 ### What happens to the sync loop?
 
