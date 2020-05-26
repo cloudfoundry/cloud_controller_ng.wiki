@@ -40,7 +40,7 @@
 
 - They can be created, updated, scaled, etc
 - Because the domain is unfresh:
-  - They can be deleted in the CF API, but Diego will not stop running their ActualLRPs (?)
+  - They can be deleted in the CF API, but Diego will not stop running their ActualLRPs
 
 ### What happens to "mysterious" ActualLRPs that CCDB has no record of?
 
