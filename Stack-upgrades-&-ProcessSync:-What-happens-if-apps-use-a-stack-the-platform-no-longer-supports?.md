@@ -49,6 +49,14 @@
 - Because the domain is unfresh:
   - Diego will not stop running their ActualLRPs
 
+## Open Questions
+- Is this the best we can do to handle this class of failure?
+- Should we tolerate unknown stack errors for bumping freshness?
+- What does Diego do if you're evacuating the last `cflinuxfs2` cells? 
+  - Do the apps stop running?
+  - Does the deployment error?
+- If the apps stop running and the mitigation here is to STOP them in CCDB, would it be better to bump freshness if the only errors during sync are about unknown stacks?
+
 ## Collated context of how we came to have this behavior
 
 - October 2018: [#156029607](https://www.pivotaltracker.com/story/show/156029607) We made uncaught errors on the clock log and `exit 1`.
