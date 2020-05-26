@@ -45,5 +45,5 @@
 ### What happens to "mysterious" ActualLRPs that CCDB has no record of?
 
 - Because the domain is unfresh:
-  - They cannot be deleted in the CF API, but Diego will not stop running their ActualLRPs
+  - They cannot be deleted in the CF API, and Diego will not stop running their ActualLRPs
 
