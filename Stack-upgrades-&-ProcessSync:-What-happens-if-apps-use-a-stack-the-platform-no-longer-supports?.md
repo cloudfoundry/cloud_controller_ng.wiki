@@ -49,3 +49,10 @@
 - Because the domain is unfresh:
   - Diego will not stop running their ActualLRPs
 
+## Collated context of how we came to have this behavior
+
+- October 2018: [#156029607](https://www.pivotaltracker.com/story/show/156029607) We made uncaught errors on the clock log and `exit 1`.
+- November 2018: [#162064721](https://www.pivotaltracker.com/story/show/162064721) We made most errors log, but continue to sync and refuse to bump freshness.
+- November 2018: [#161800100](https://www.pivotaltracker.com/story/show/161800100) We verified this behavior applies to apps with absent stacks.
+- December 2018: [A KB Article was written about recovering from this issue](https://community.pivotal.io/s/article/deleted-apps-are-running-and-responding-in-pcf-reported-by-the-clock-global-in-cloud-controller?language=en_US)
+- May 2020: [Pivotal Slack](https://pivotal.slack.com/archives/C3LV25ZCM/p1590003631032300) We started seeing a rash of this in escalations, with log lines where `cc.diego.sync.processes` logged `sync-failed` and `error-updating-lrp-state`
