@@ -11,6 +11,8 @@ fly -t capi login
 # follow the instructions
 ```
 
+If this causes an unknown target error, run `fly -t capi login -c https://capi.ci.cf-app.com` to set up the `capi` alias.
+
 ## View current pipelines
 
 ```bash
