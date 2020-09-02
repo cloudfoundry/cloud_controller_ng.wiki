@@ -22,6 +22,14 @@ If the process's [`state`, `diego`, `enable_ssh`, or `ports` fields](https://git
 
 Focusing on the Diego case, [`Diego::Runner#start`](https://github.com/cloudfoundry/cloud_controller_ng/blob/18e857d939e43687975f0e98d3c37334a5df97b1/lib/cloud_controller/diego/runner.rb#L22-L24) directly forwards on to [`Diego::Messenger#send_desire_request`](https://github.com/cloudfoundry/cloud_controller_ng/blob/18e857d939e43687975f0e98d3c37334a5df97b1/lib/cloud_controller/diego/messenger.rb#L26-L29), which then forwards on to the [`Diego::DesireAppHandler.create_or_update_app`](https://github.com/cloudfoundry/cloud_controller_ng/blob/18e857d939e43687975f0e98d3c37334a5df97b1/lib/cloud_controller/diego/desire_app_handler.rb#L5), where it is finally revealed that we will also be updated an existing process, not just creating new processes.
 
+Here is where the process version comes into play. The `Diego::DesireAppHandler` checks to see if the process has a matching LRP. To do this, it uses [Diego::BbsAppsClient#get_app](https://github.com/cloudfoundry/cloud_controller_ng/blob/18e857d939e43687975f0e98d3c37334a5df97b1/lib/cloud_controller/diego/bbs_apps_client.rb#L42), which in turn uses `Diego::ProcessGuid`. Here we see that the LRP is identified using a [combination of the process's guid and it's version](https://github.com/cloudfoundry/cloud_controller_ng/blob/18e857d939e43687975f0e98d3c37334a5df97b1/lib/cloud_controller/diego/process_guid.rb#L4-L6). This means if the process's version has changed since Diego was last updated, `Diego::BbsAppsClient` will not find a matching LRP for the process.
+
+If a matching LRP is found (e.g. the process's version hasn't changed), then [`Diego::BbsAppsClient#update_app`](https://github.com/cloudfoundry/cloud_controller_ng/blob/18e857d939e43687975f0e98d3c37334a5df97b1/lib/cloud_controller/diego/bbs_apps_client.rb#L25) is called. Note that [only `instances`, `updated_at`, and `routes`](https://github.com/cloudfoundry/cloud_controller_ng/blob/18e857d939e43687975f0e98d3c37334a5df97b1/lib/cloud_controller/diego/app_recipe_builder.rb#L38-L42) can be updated on an LRP. Changing other fields will require creating a new LRP.
+
+If a matching LRP is NOT found (e.g. the process is new or the version has changed), then [`Diego::BbsAppsClient#desire_app`](https://github.com/cloudfoundry/cloud_controller_ng/blob/18e857d939e43687975f0e98d3c37334a5df97b1/lib/cloud_controller/diego/bbs_apps_client.rb#L9) to create a new LRP for the process.
+
+> Open Question: What happens to the old LRP? Do we wait for the sync job to sweep it up? 
+
 ## Sync Job
 
 ### Manifests
