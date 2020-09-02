@@ -62,7 +62,7 @@ The `ProcessObserver` [will not fail](https://github.com/cloudfoundry/cloud_cont
 
 To do this, the `AppRestart` action calls [`ProcessRestart.restart`](https://github.com/cloudfoundry/cloud_controller_ng/blob/c5865d92b83cfecae584d852a379783602eb9ac0/app/actions/app_restart.rb#L18-L23). This in turn calls [`Diego::Runner#stop`](https://github.com/cloudfoundry/cloud_controller_ng/blob/c5865d92b83cfecae584d852a379783602eb9ac0/app/actions/process_restart.rb#L19), [`Diego::Messenger#send_stop_app_request`](https://github.com/cloudfoundry/cloud_controller_ng/blob/c5865d92b83cfecae584d852a379783602eb9ac0/lib/cloud_controller/diego/runner.rb#L33), and then [`Diego::BbsAppsClient#stop_app`](https://github.com/cloudfoundry/cloud_controller_ng/blob/c5865d92b83cfecae584d852a379783602eb9ac0/lib/cloud_controller/diego/messenger.rb#L42), which deletes the LRP. It then goes through a similar call stack to create a new LRP for the process. 
 
-One interesting eccentricity of bypassing the `ProcessObserver` is that the `updated_at` timestamps won't match between the process and the LRP, so the clock will come through and do an unnecessary, albeit harmless, update on the LRP.
+One interesting eccentricity of bypassing the `ProcessObserver` is that the `updated_at` [timestamps won't match](https://github.com/cloudfoundry/cloud_controller_ng/blob/c5865d92b83cfecae584d852a379783602eb9ac0/app/actions/process_restart.rb#L12-L16) between the process and the LRP, so the clock will come through and do an unnecessary, albeit harmless, update on the LRP.
 
 ## Tasks
 
