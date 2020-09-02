@@ -2,6 +2,8 @@
 
 There are multiple paths through which CC updates the runtime (Diego or Eirini). There are multiple paths and they can be hidden and circuitous. As a result, it can be difficult to reason about whether an API interaction will update the runtime.
 
+This document aims to be descriptive of the current world rather than prescriptive of a future world. We will change and improve things, so this document may drift out of alignment with reality. Also, this stuff is complicated, so this document will probably get some things wrong.
+
 # Overview
 
 The two main methods for updating the runtime are the [`ProcessObserver`](https://github.com/cloudfoundry/cloud_controller_ng/blob/4b199d80c149607852c5d4dd3086480ff5521f06/lib/cloud_controller/process_observer.rb) class and the [`Diego::Sync`](https://github.com/cloudfoundry/cloud_controller_ng/blob/4b199d80c149607852c5d4dd3086480ff5521f06/app/jobs/diego/sync.rb) job. The `ProcessObserver` triggers when certain fields are updated on processes and immediately update the runtime. The `Diego::Sync` job runs periodically and will update the runtime if certain fields have changed on the process.
@@ -42,7 +44,13 @@ If a matching LRP is NOT found (e.g. the process is new or the version has chang
 
 ### Instances
 
-_Coming Soon_
+If none of the above fields are updated and the [`instances` field is updated](https://github.com/cloudfoundry/cloud_controller_ng/blob/18e857d939e43687975f0e98d3c37334a5df97b1/lib/cloud_controller/process_observer.rb#L24), then the process will be scaled via [`Diego::Runner#scale`](https://github.com/cloudfoundry/cloud_controller_ng/blob/18e857d939e43687975f0e98d3c37334a5df97b1/lib/cloud_controller/process_observer.rb#L44).
+
+If the process's package is currently pending (calculating this is a [whole can of worms](https://github.com/cloudfoundry/cloud_controller_ng/blob/118677a7d517e89c2222b9630215bbfb69662885/app/models/runtime/helpers/package_state_calculator.rb#L10-L18)), then [nothing happens](https://github.com/cloudfoundry/cloud_controller_ng/blob/master/lib/cloud_controller/diego/runner.rb#L19). In this case [the sync job will be responsible for eventually scaling the process](https://github.com/cloudfoundry/cloud_controller_ng/blob/18e857d939e43687975f0e98d3c37334a5df97b1/lib/cloud_controller/diego/runner.rb#L17).
+
+> Open Question: In the v3 world, does this flow make sense? Theoretically uploading a new package should be independent from scaling the process.
+
+If the process's package is NOT pending, it will call `Diego::Messenger#send_desire_request` and re-join the flow above.
 
 ## Sync Job
 
