@@ -32,6 +32,14 @@ If a matching LRP is NOT found (e.g. the process is new or the version has chang
 
 ## Sync Job
 
+The Diego sync job runs every [30 seconds](https://bosh.io/jobs/cloud_controller_clock?source=github.com/cloudfoundry/capi-release&version=1.98.0#p%3dcc.diego_sync) (by default) on the [Cloud Controller Clock](https://github.com/cloudfoundry/cloud_controller_ng/blob/18e857d939e43687975f0e98d3c37334a5df97b1/lib/cloud_controller/clock/scheduler.rb#L55-L62). When the sync job runs, it checks to make sure that CC's processes match the LRPs in Diego using [`Diego::ProcessesSync`](https://github.com/cloudfoundry/cloud_controller_ng/blob/18e857d939e43687975f0e98d3c37334a5df97b1/app/jobs/diego/sync.rb#L17).
+
+`Diego::ProcessesSync` loops over all the processes in the ccdb and checks if there is a corresponding LRP in Diego. To do this comparison, it again uses `Diego::ProcessGuid`. Remember that this class identifies processes using a [combination of the process's guid and it's version](https://github.com/cloudfoundry/cloud_controller_ng/blob/18e857d939e43687975f0e98d3c37334a5df97b1/lib/cloud_controller/diego/process_guid.rb#L4-L6).
+
+At this point, the sync job behaves very similarly to the `ProcessObserver`. If a matching LRP is found _and the process's `updated_at` is different than the LRP's_, then it calls [`Diego::BbsAppsClient#update_app`](https://github.com/cloudfoundry/cloud_controller_ng/blob/18e857d939e43687975f0e98d3c37334a5df97b1/lib/cloud_controller/diego/bbs_apps_client.rb#L25). If a matching LRP is NOT found, then it calls [`Diego::BbsAppsClient#desire_app`](https://github.com/cloudfoundry/cloud_controller_ng/blob/18e857d939e43687975f0e98d3c37334a5df97b1/lib/cloud_controller/diego/bbs_apps_client.rb#L9).
+
+Finally, the sync job [deletes all remaining LRPs that haven't been matched to a process](https://github.com/cloudfoundry/cloud_controller_ng/blob/18e857d939e43687975f0e98d3c37334a5df97b1/lib/cloud_controller/diego/processes_sync.rb#L46-L52).
+
 ### Manifests
 
 ## Restart Action
