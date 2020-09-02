@@ -8,9 +8,19 @@ The two main methods for updating the runtime are the [`ProcessObserver`](https:
 
 # Details
 
+## Base Case
+
+In general, fields on the Cloud Controller API are desired state and do not necessarily reflect the actual state of the runtime. By default, changing a field on the API will not automatically update the runtime unless you restart your application (for example: security groups, environment variables, disk). That said, there are numerous exceptions, which we will explore below. 
+
 ## Process Version
 
-To understand if a change to a process will automatically propagate to the runtime, one must first understand process versioning. When one or more of a [specific set of fields](https://github.com/cloudfoundry/cloud_controller_ng/blob/18e857d939e43687975f0e98d3c37334a5df97b1/lib/cloud_controller/diego/desire_app_handler.rb#L5) [are updated](https://github.com/cloudfoundry/cloud_controller_ng/blob/18e857d939e43687975f0e98d3c37334a5df97b1/app/models/runtime/process_model.rb#L325), then the process's version will be updated to a [new random guid](https://github.com/cloudfoundry/cloud_controller_ng/blob/18e857d939e43687975f0e98d3c37334a5df97b1/app/models/runtime/process_model.rb#L355-L357). Changing a process's version will then result in the process's LRP changing as will be demonstrated in coming sections.
+To understand if a change to a process will automatically propagate to the runtime, one must first understand process versioning. When a proccess's [`state`, `memory`, `helath_check_type`, `health_check_http_endpoint`, or `ports`](https://github.com/cloudfoundry/cloud_controller_ng/blob/18e857d939e43687975f0e98d3c37334a5df97b1/lib/cloud_controller/diego/desire_app_handler.rb#L5) fields [are updated](https://github.com/cloudfoundry/cloud_controller_ng/blob/18e857d939e43687975f0e98d3c37334a5df97b1/app/models/runtime/process_model.rb#L325), then the process's version will be updated to a [new random guid](https://github.com/cloudfoundry/cloud_controller_ng/blob/18e857d939e43687975f0e98d3c37334a5df97b1/app/models/runtime/process_model.rb#L355-L357). Changing a process's version will then result in the process's LRP changing as will be demonstrated in coming sections.
+
+### Manifest Bypassing Version
+
+Server side manifests are special cased to [skip updating process versions](https://github.com/cloudfoundry/cloud_controller_ng/blob/c5865d92b83cfecae584d852a379783602eb9ac0/app/actions/app_apply_manifest.rb#L41) if the `memory` field is provided. This means that as long as the process memory is set in the manifest, the process [version will not change](https://github.com/cloudfoundry/cloud_controller_ng/blob/c5865d92b83cfecae584d852a379783602eb9ac0/app/models/runtime/process_model.rb#L341), regardless of what other fields are changed on the process.
+
+> Open Question: Why does this not apply to other manifest fields like `health_check_type` and `health_check_http_endpoint`? 
 
 ## Process Observer
 
@@ -30,6 +40,10 @@ If a matching LRP is NOT found (e.g. the process is new or the version has chang
 
 > Open Question: What happens to the old LRP? Do we wait for the sync job to sweep it up? 
 
+### Instances
+
+_Coming Soon_
+
 ## Sync Job
 
 The Diego sync job runs every [30 seconds](https://bosh.io/jobs/cloud_controller_clock?source=github.com/cloudfoundry/capi-release&version=1.98.0#p%3dcc.diego_sync) (by default) on the [Cloud Controller Clock](https://github.com/cloudfoundry/cloud_controller_ng/blob/18e857d939e43687975f0e98d3c37334a5df97b1/lib/cloud_controller/clock/scheduler.rb#L55-L62). When the sync job runs, it checks to make sure that CC's processes match the LRPs in Diego using [`Diego::ProcessesSync`](https://github.com/cloudfoundry/cloud_controller_ng/blob/18e857d939e43687975f0e98d3c37334a5df97b1/app/jobs/diego/sync.rb#L17).
@@ -40,11 +54,20 @@ At this point, the sync job behaves very similarly to the `ProcessObserver`. If 
 
 Finally, the sync job [deletes all remaining LRPs that haven't been matched to a process](https://github.com/cloudfoundry/cloud_controller_ng/blob/18e857d939e43687975f0e98d3c37334a5df97b1/lib/cloud_controller/diego/processes_sync.rb#L46-L52).
 
-### Manifests
-
 ## Restart Action
+
+The [`AppRestart`](https://github.com/cloudfoundry/cloud_controller_ng/blob/c5865d92b83cfecae584d852a379783602eb9ac0/app/actions/app_restart.rb#L5) action is a special way to reach into the runtime without going through the `ProcessObserver` or the `Diego::Sync` job. 
+
+The `ProcessObserver` [will not fail](https://github.com/cloudfoundry/cloud_controller_ng/blob/18e857d939e43687975f0e98d3c37334a5df97b1/lib/cloud_controller/process_observer.rb#L47-L51) if there are difficulties communicating with Diego (since the sync job will be around to clean up later). This means that stopping an app will not guarantee that the app is actually stopped in the runtime. `AppRestart` aims to make sure that the app's processes are actually stopped before starting them again.
+
+To do this, the `AppRestart` action calls [`ProcessRestart.restart`](https://github.com/cloudfoundry/cloud_controller_ng/blob/c5865d92b83cfecae584d852a379783602eb9ac0/app/actions/app_restart.rb#L18-L23). This in turn calls [`Diego::Runner#stop`](https://github.com/cloudfoundry/cloud_controller_ng/blob/c5865d92b83cfecae584d852a379783602eb9ac0/app/actions/process_restart.rb#L19), [`Diego::Messenger#send_stop_app_request`](https://github.com/cloudfoundry/cloud_controller_ng/blob/c5865d92b83cfecae584d852a379783602eb9ac0/lib/cloud_controller/diego/runner.rb#L33), and then [`Diego::BbsAppsClient#stop_app`](https://github.com/cloudfoundry/cloud_controller_ng/blob/c5865d92b83cfecae584d852a379783602eb9ac0/lib/cloud_controller/diego/messenger.rb#L42), which deletes the LRP. It then goes through a similar call stack to create a new LRP for the process. 
+
+One interesting eccentricity of bypassing the `ProcessObserver` is that the `updated_at` timestamps won't match between the process and the LRP, so the clock will come through and do an unnecessary, albeit harmless, update on the LRP.
 
 ## Tasks
 
+_Coming Soon_
+
 ## Deployments
 
+_Coming Soon_
