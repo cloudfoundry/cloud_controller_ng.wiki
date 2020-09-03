@@ -79,3 +79,9 @@ In the base case, the deployment updater rolls between processes by [updating th
 ### Non-Web Processes
 
 The one case where deployments reach directly to the runtime is essentially the same as `AppRestart` described above. For non-`web` process types, the deployment updater [calls `ProcessRestart`](https://github.com/cloudfoundry/cloud_controller_ng/blob/c5865d92b83cfecae584d852a379783602eb9ac0/lib/cloud_controller/deployment_updater/updater.rb#L150-L159), which then follows the steps described above.
+
+# Summary
+
+Here is a flow chart summarizing what happens when updating a process:
+
+![Process update flowchart](https://imgur.com/OUM8ueK)
