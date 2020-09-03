@@ -84,4 +84,4 @@ The one case where deployments reach directly to the runtime is essentially the 
 
 Here is a flow chart summarizing what happens when updating a process:
 
-![Process update flowchart](https://imgur.com/OUM8ueK)
+![Process update flowchart](https://i.imgur.com/OUM8ueK.jpeg)
