@@ -72,10 +72,10 @@ To do this, the `AppRestart` action calls [`ProcessRestart.restart`](https://git
 
 One interesting eccentricity of bypassing the `ProcessObserver` is that the `updated_at` [timestamps won't match](https://github.com/cloudfoundry/cloud_controller_ng/blob/c5865d92b83cfecae584d852a379783602eb9ac0/app/actions/process_restart.rb#L12-L16) between the process and the LRP, so the clock will come through and do an unnecessary, albeit harmless, update on the LRP.
 
-## Tasks
-
-_Coming Soon_
-
 ## Deployments
 
-_Coming Soon_
+In the base case, the deployment updater rolls between processes by [updating those process's `instances`](https://github.com/cloudfoundry/cloud_controller_ng/blob/c5865d92b83cfecae584d852a379783602eb9ac0/lib/cloud_controller/deployment_updater/updater.rb#L86-L87). This then filters through the `ProcessObserver` to the runtime as described above. Thus deployments do not act meaningfully differently than scaling individual processes via the API.
+
+### Non-Web Processes
+
+The one case where deployments reach directly to the runtime is essentially the same as `AppRestart` described above. For non-`web` process types, the deployment updater [calls `ProcessRestart`](https://github.com/cloudfoundry/cloud_controller_ng/blob/c5865d92b83cfecae584d852a379783602eb9ac0/lib/cloud_controller/deployment_updater/updater.rb#L150-L159), which then follows the steps described above.
