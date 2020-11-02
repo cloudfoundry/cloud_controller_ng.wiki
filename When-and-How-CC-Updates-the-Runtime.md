@@ -1,12 +1,12 @@
 # Introduction
 
-There are multiple paths through which CC updates the runtime (Diego or Eirini). There are multiple paths and they can be hidden and circuitous. As a result, it can be difficult to reason about whether an API interaction will update the runtime.
+There are multiple paths through which CC updates the runtime (Diego or Eirini). These paths are often hidden and circuitous. As a result, it can be difficult to reason about whether an API interaction will update the runtime.
 
 This document aims to be descriptive of the current world rather than prescriptive of a future world. We will change and improve things, so this document may drift out of alignment with reality. Also, this stuff is complicated, so this document will probably get some things wrong.
 
 # Overview
 
-The two main methods for updating the runtime are the [`ProcessObserver`](https://github.com/cloudfoundry/cloud_controller_ng/blob/4b199d80c149607852c5d4dd3086480ff5521f06/lib/cloud_controller/process_observer.rb) class and the [`Diego::Sync`](https://github.com/cloudfoundry/cloud_controller_ng/blob/4b199d80c149607852c5d4dd3086480ff5521f06/app/jobs/diego/sync.rb) job. The `ProcessObserver` triggers when certain fields are updated on processes and immediately update the runtime. The `Diego::Sync` job runs periodically and will update the runtime if certain fields have changed on the process.
+The two main methods for updating the runtime are the [`ProcessObserver`](https://github.com/cloudfoundry/cloud_controller_ng/blob/4b199d80c149607852c5d4dd3086480ff5521f06/lib/cloud_controller/process_observer.rb) class and the [`Diego::Sync`](https://github.com/cloudfoundry/cloud_controller_ng/blob/4b199d80c149607852c5d4dd3086480ff5521f06/app/jobs/diego/sync.rb) job. The `ProcessObserver` triggers when certain fields are updated on processes and immediately updates the runtime. The `Diego::Sync` job runs periodically and will update the runtime if certain fields have changed on the process.
 
 # Details
 
@@ -20,7 +20,7 @@ To understand if a change to a process will automatically propagate to the runti
 
 ### Manifest Bypassing Version
 
-Server side manifests are special cased to [skip updating process versions](https://github.com/cloudfoundry/cloud_controller_ng/blob/c5865d92b83cfecae584d852a379783602eb9ac0/app/actions/app_apply_manifest.rb#L41) if the `memory` field is provided. This means that as long as the process memory is set in the manifest, the process [version will not change](https://github.com/cloudfoundry/cloud_controller_ng/blob/c5865d92b83cfecae584d852a379783602eb9ac0/app/models/runtime/process_model.rb#L341), regardless of what other fields are changed on the process.
+Server side manifests are special-case'd to [skip updating process versions](https://github.com/cloudfoundry/cloud_controller_ng/blob/c5865d92b83cfecae584d852a379783602eb9ac0/app/actions/app_apply_manifest.rb#L41) if the `memory` field is provided. This means that as long as the process memory is set in the manifest, the process [version will not change](https://github.com/cloudfoundry/cloud_controller_ng/blob/c5865d92b83cfecae584d852a379783602eb9ac0/app/models/runtime/process_model.rb#L341), regardless of what other fields are changed on the process.
 
 > Open Question: Why does this not apply to other manifest fields like `health_check_type` and `health_check_http_endpoint`? 
 
@@ -28,9 +28,9 @@ Server side manifests are special cased to [skip updating process versions](http
 
 `ProcessObserver` triggers when changes to processes are committed to to the database. It is called using `after_commit` hooks in the [after_save](https://github.com/cloudfoundry/cloud_controller_ng/blob/18e857d939e43687975f0e98d3c37334a5df97b1/app/models/runtime/process_model.rb#L543) and [after_destroy](https://github.com/cloudfoundry/cloud_controller_ng/blob/18e857d939e43687975f0e98d3c37334a5df97b1/app/models/runtime/process_model.rb#L392) model hooks. 
 
-> Note: Because most of Cloud Controller unit tests depend on database transactions, these `after_commit` hooks don't trigger in tests, unless you switch the test's database isolation to `:truncation`.
+> Note: Because most of Cloud Controller unit tests use transactions for database isolation, these `after_commit` hooks don't trigger in tests. To trigger the hooks, switch the test's database isolation to `:truncation`.
 
-If the process's [`state`, `diego`, `enable_ssh`, or `ports` fields](https://github.com/cloudfoundry/cloud_controller_ng/blob/18e857d939e43687975f0e98d3c37334a5df97b1/lib/cloud_controller/process_observer.rb#L22) are updated the the `ProcessObserver` will [start or updated](https://github.com/cloudfoundry/cloud_controller_ng/blob/18e857d939e43687975f0e98d3c37334a5df97b1/lib/cloud_controller/process_observer.rb#L40) the process. Note that this method name is a bit confusing, because, as we will see, the `Runner.start` method will also update running processes.
+If the process's [`state`, `diego`, `enable_ssh`, or `ports` fields](https://github.com/cloudfoundry/cloud_controller_ng/blob/18e857d939e43687975f0e98d3c37334a5df97b1/lib/cloud_controller/process_observer.rb#L22) are updated the the `ProcessObserver` will [start or update](https://github.com/cloudfoundry/cloud_controller_ng/blob/18e857d939e43687975f0e98d3c37334a5df97b1/lib/cloud_controller/process_observer.rb#L40) the process. Note that this method name is a bit confusing, because, as we will see, the `Runner.start` method will also update already running processes.
 
 Focusing on the Diego case, [`Diego::Runner#start`](https://github.com/cloudfoundry/cloud_controller_ng/blob/18e857d939e43687975f0e98d3c37334a5df97b1/lib/cloud_controller/diego/runner.rb#L22-L24) directly forwards on to [`Diego::Messenger#send_desire_request`](https://github.com/cloudfoundry/cloud_controller_ng/blob/18e857d939e43687975f0e98d3c37334a5df97b1/lib/cloud_controller/diego/messenger.rb#L26-L29), which then forwards on to the [`Diego::DesireAppHandler.create_or_update_app`](https://github.com/cloudfoundry/cloud_controller_ng/blob/18e857d939e43687975f0e98d3c37334a5df97b1/lib/cloud_controller/diego/desire_app_handler.rb#L5), where it is finally revealed that we will also be updated an existing process, not just creating new processes.
 
@@ -38,7 +38,7 @@ Here is where the process version comes into play. The `Diego::DesireAppHandler`
 
 If a matching LRP is found (e.g. the process's version hasn't changed), then [`Diego::BbsAppsClient#update_app`](https://github.com/cloudfoundry/cloud_controller_ng/blob/18e857d939e43687975f0e98d3c37334a5df97b1/lib/cloud_controller/diego/bbs_apps_client.rb#L25) is called. Note that [only `instances`, `updated_at`, and `routes`](https://github.com/cloudfoundry/cloud_controller_ng/blob/18e857d939e43687975f0e98d3c37334a5df97b1/lib/cloud_controller/diego/app_recipe_builder.rb#L38-L42) can be updated on an LRP. Changing other fields will require creating a new LRP.
 
-If a matching LRP is NOT found (e.g. the process is new or the version has changed), then [`Diego::BbsAppsClient#desire_app`](https://github.com/cloudfoundry/cloud_controller_ng/blob/18e857d939e43687975f0e98d3c37334a5df97b1/lib/cloud_controller/diego/bbs_apps_client.rb#L9) to create a new LRP for the process.
+If a matching LRP is NOT found (e.g. the process is new or the version has changed), then [`Diego::BbsAppsClient#desire_app`](https://github.com/cloudfoundry/cloud_controller_ng/blob/18e857d939e43687975f0e98d3c37334a5df97b1/lib/cloud_controller/diego/bbs_apps_client.rb#L9) creates a new LRP for the process.
 
 > Open Question: What happens to the old LRP? Do we wait for the sync job to sweep it up? 
 
@@ -54,7 +54,7 @@ If the process's package is NOT pending, it will call `Diego::Messenger#send_des
 
 ## Sync Job
 
-The Diego sync job runs every [30 seconds](https://bosh.io/jobs/cloud_controller_clock?source=github.com/cloudfoundry/capi-release&version=1.98.0#p%3dcc.diego_sync) (by default) on the [Cloud Controller Clock](https://github.com/cloudfoundry/cloud_controller_ng/blob/18e857d939e43687975f0e98d3c37334a5df97b1/lib/cloud_controller/clock/scheduler.rb#L55-L62). When the sync job runs, it checks to make sure that CC's processes match the LRPs in Diego using [`Diego::ProcessesSync`](https://github.com/cloudfoundry/cloud_controller_ng/blob/18e857d939e43687975f0e98d3c37334a5df97b1/app/jobs/diego/sync.rb#L17).
+The runtime sync job runs every [30 seconds](https://bosh.io/jobs/cloud_controller_clock?source=github.com/cloudfoundry/capi-release&version=1.98.0#p%3dcc.diego_sync) (by default) on the [Cloud Controller Clock](https://github.com/cloudfoundry/cloud_controller_ng/blob/18e857d939e43687975f0e98d3c37334a5df97b1/lib/cloud_controller/clock/scheduler.rb#L55-L62). Again focusing on Diego, when the sync job runs, it checks to make sure that CC's processes match the LRPs in Diego using [`Diego::ProcessesSync`](https://github.com/cloudfoundry/cloud_controller_ng/blob/18e857d939e43687975f0e98d3c37334a5df97b1/app/jobs/diego/sync.rb#L17).
 
 `Diego::ProcessesSync` loops over all the processes in the ccdb and checks if there is a corresponding LRP in Diego. To do this comparison, it again uses `Diego::ProcessGuid`. Remember that this class identifies processes using a [combination of the process's guid and it's version](https://github.com/cloudfoundry/cloud_controller_ng/blob/18e857d939e43687975f0e98d3c37334a5df97b1/lib/cloud_controller/diego/process_guid.rb#L4-L6).
 
