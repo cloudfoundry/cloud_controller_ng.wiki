@@ -88,3 +88,11 @@ https://github.com/cloudfoundry/capi-dockerfiles/blob/main/capi-migration-compat
 # Updating Capi-workspace
 
 1. Update this file: https://github.com/cloudfoundry/capi-workspace/blob/ebf062d2037b3fc788993aa49d03026bddc2e84f/install-scripts/ruby.sh#L6
+
+# Updating Bundler
+
+If you updated bundler, rebundle (`bundle update --bundler`) with the new version in the following repos/directories: 
+
+* https://github.com/cloudfoundry/cloud_controller_ng
+* https://github.com/cloudfoundry/cloud_controller_ng/tree/main/docs/v3
+* https://github.com/cloudfoundry/capi-release/tree/develop/spec
