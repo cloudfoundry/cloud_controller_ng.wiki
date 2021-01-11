@@ -81,6 +81,10 @@ To update your Dockerfile, follow these steps:
 
 If both unit tests for mysql and postgres pass, then you may be ready to push the updated Dockerfile.  However, beware that the pipeline actually runs this script: https://github.com/cloudfoundry/capi-ci/blob/d358203acbd0e5be4a5ce6ecb61e2c9115118dc2/ci/test-unit/run_cc_unit_tests.  You may see failures depending on any differences from the above commands do to what this script runs.  
 
+# Updating the capi-migration-compatibility dockerfile
+
+https://github.com/cloudfoundry/capi-dockerfiles/blob/main/capi-migration-compatibility/Dockerfile
+
 # Updating Capi-workspace
 
 1. Update this file: https://github.com/cloudfoundry/capi-workspace/blob/ebf062d2037b3fc788993aa49d03026bddc2e84f/install-scripts/ruby.sh#L6
