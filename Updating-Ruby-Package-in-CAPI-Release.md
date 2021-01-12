@@ -75,9 +75,9 @@ To update your Dockerfile, follow these steps:
 1. clone CCNG: `git clone https://github.com/cloudfoundry/cloud_controller_ng.git' 
 1. `cd cloud_controller_ng` 
 1. start mysql: `service mysql start`
-1. run unit tests for MySql: `DB=mysql ./bin/bundle rake spec`
+1. run unit tests for MySql: `DB=mysql ./bin/bundle exec rake spec`
 1. start postgres: `service postgresql start`
-1. run unit tests for PostgreSql: `DB=postgres ./bin/bundle rake spec`
+1. run unit tests for PostgreSql: `DB=postgres ./bin/bundle exec rake spec`
 
 If both unit tests for mysql and postgres pass, then you may be ready to push the updated Dockerfile.  However, beware that the pipeline actually runs this script: https://github.com/cloudfoundry/capi-ci/blob/d358203acbd0e5be4a5ce6ecb61e2c9115118dc2/ci/test-unit/run_cc_unit_tests.  You may see failures depending on any differences from the above commands do to what this script runs.  
 
