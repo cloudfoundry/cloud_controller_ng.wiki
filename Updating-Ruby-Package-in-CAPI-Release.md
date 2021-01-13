@@ -96,3 +96,7 @@ If you updated bundler, rebundle (`bundle update --bundler`) with the new versio
 * https://github.com/cloudfoundry/cloud_controller_ng
 * https://github.com/cloudfoundry/cloud_controller_ng/tree/main/docs/v3
 * https://github.com/cloudfoundry/capi-release/tree/develop/spec
+
+# Updating capi-runtime-ci dockerfile
+
+1. Update this file for new ruby version: https://github.com/cloudfoundry/capi-dockerfiles/blob/main/capi-runtime-ci/Dockerfile. Most notably, this Dockerfile is used for creating the capi-release tarball in the https://ci.cake.capi.land/teams/main/pipelines/capi/jobs/create-capi-release job
