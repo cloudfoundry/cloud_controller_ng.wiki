@@ -72,7 +72,7 @@ To update your Dockerfile, follow these steps:
 1. Update any other steps as necessary (e.g. replace `RUN gem install bundler -v 1.17.3` with `RUN gem install bundler -v 2.2.4`)
 1. run `docker build .` to see if the docker image builds successfully
 1. Test the resulting dockerfile.  To do so, run the image in interactive mode: `docker run -it <image_name> /bin/bash`
-1. clone CCNG: `git clone https://github.com/cloudfoundry/cloud_controller_ng.git' 
+1. clone CCNG: `git clone https://github.com/cloudfoundry/cloud_controller_ng.git` 
 1. `cd cloud_controller_ng` 
 1. start mysql: `service mysql start`
 1. run unit tests for MySql: `DB=mysql ./bin/bundle exec rake spec`
