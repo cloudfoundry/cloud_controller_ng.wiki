@@ -1,23 +1,3 @@
-# The Dojoist Guide to the Galaxy
-
-![DON'T PANIC](http://www.funraniumlabs.com/wp-content/uploads/2015/06/dont-panic.jpg)
-
-This is also useful to new CF employees or someone new to BOSH/CF workflow
-
-### Important Links
-* Core Values FAQ: http://github.com/cloudfoundry-incubator/core-values-faq
-* Documentation: http://docs.cloudfoundry.org/
-* API Docs: http://apidocs.cloudfoundry.org
-* Tracker: https://www.pivotaltracker.com/n/projects/966314
-* GITHUB: https://github.com/cloudfoundry/
-* Sprout Wrap: https://github.com/cloudfoundry-incubator/sprout-capi
-* CAPI Wiki: https://github.com/cloudfoundry/capi-team-checklists/wiki
-* Travis: https://travis-ci.org/cloudfoundry/cloud_controller_ng
-* Bosh-Lite: https://github.com/cloudfoundry/bosh-lite
-* Google Docs: ask to share
-* Concourse CI: http://concourse.ci/
-* Github Wiki Markdown Cheatsheet :) - https://github.com/adam-p/markdown-here/wiki/Markdown-Cheatsheet
-
 ### Making a Change (in Ruby)
 
 #### Test Driving
@@ -332,6 +312,35 @@ and the repository exists.
 
    Solution: Mount SSH key, see section above
 
-# Contributing
+### Kill Commands and what they mean:
 
-Now that you have read this document, please help future dojoists by adding additional things that you think are useful or updating/removing information that has gone out of date. Thanks!
+https://pthree.org/2012/08/14/appropriate-use-of-kill-9-pid/
+
+### Killing the Bosh Locks (So you can delete a deployment when your task won't cancel):
+
+https://blog.starkandwayne.com/2015/06/08/unlocking-bosh-locks/
+
+### Harnessing the Power of USR1
+
+If your cloud controller is in a bad state (infinite loop, resource spike,
+etc.), you may wish to do a diagnostic dump to get more information than is
+available in the CF logs. This data includes stack traces for running threads
+and other general metrics.
+
+1. SSH into the rogue Cloud Controller’s vm
+2. `cat /var/vcap/sys/run/cloud_controller_ng/cloud_controller_ng.pid` to get
+   the PID of the process
+3. `kill -USR1 [pid]` You will need root access. This will NOT terminate the CC process.
+4. The diagnostics directory is likely
+   `/var/vcap/data/cloud_controller_ng/diagnostics`, but if it is not, look for
+   the diagnostics key in
+   `/var/vcap/jobs/cloud_controller_ng/config/cloud_controller_ng.yml`
+5. In the diagnostics directory, you will find a json file with diagnostic information.
+
+### Git
+
+https://github.com/dmuth/git-rebase-i-playground
+
+### How to rotate keys
+
+https://docs.cloudfoundry.org/adminguide/encrypting-cc-db.html#rotation

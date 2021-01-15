@@ -1,1 +1,0 @@
-[Click here](https://docs.cloudfoundry.org/adminguide/encrypting-cc-db.html#rotation)
