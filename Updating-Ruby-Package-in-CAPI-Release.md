@@ -3,7 +3,7 @@
 A ruby package spec file contains metadata providing which version of ruby, rubygems, and other supportive libraries. The packaging scripts specifies un-compressing these dependencies and installing them on our instances. (Q: Where does bosh get the ruby source code from?)
 
 Steps to update ruby package (metadata for the ruby run for capi jobs) 
-Steps to update ruby package (metadata for the ruby run for capi jobs) 
+
 1. Get the most up-to-date version of bosh ruby-release:
 ```
 git clone https://github.com/bosh-packages/ruby-release
@@ -96,6 +96,7 @@ If you updated bundler, rebundle (`bundle update --bundler`) with the new versio
 * https://github.com/cloudfoundry/cloud_controller_ng
 * https://github.com/cloudfoundry/cloud_controller_ng/tree/main/docs/v3
 * https://github.com/cloudfoundry/capi-release/tree/develop/spec
+* https://github.com/cloudfoundry/capi-release/blob/develop/packages/cloud_controller_ng/packaging
 
 # Updating capi-runtime-ci dockerfile
 
