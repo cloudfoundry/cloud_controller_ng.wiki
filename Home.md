@@ -1,12 +1,12 @@
-# Welcome to the Cloud Controller wiki
+## Welcome to the Cloud Controller wiki
 
 ![DON'T PANIC](http://www.funraniumlabs.com/wp-content/uploads/2015/06/dont-panic.jpg)
 
 Before proceeding, please read the Cloud Foundry [Code of Conduct](https://www.cloudfoundry.org/code-of-conduct/)!
 
-The [Cloud Controller](https://docs.cloudfoundry.org/concepts/architecture/cloud-controller.html) is a component of, and the primary API for, the [CAPI Bosh Release](https://github.com/cloudfoundry/capi-release). That release is, in turn, a key part of the [Cloud Foundry (CF)](https://docs.cloudfoundry.org/) system.
-
 ## Purpose
+
+The [Cloud Controller](https://docs.cloudfoundry.org/concepts/architecture/cloud-controller.html) is a component of, and the primary API for, the [CAPI Bosh Release](https://github.com/cloudfoundry/capi-release). That release is, in turn, a key part of the [Cloud Foundry (CF)](https://docs.cloudfoundry.org/) system.
 
 This wiki is a collection of long-form content related to the Cloud Controller that may be relevant to maintainers and contributers.
 
