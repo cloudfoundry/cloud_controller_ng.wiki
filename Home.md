@@ -1,7 +1,5 @@
 ## Welcome to the Cloud Controller wiki
 
-![DON'T PANIC](http://www.funraniumlabs.com/wp-content/uploads/2015/06/dont-panic.jpg)
-
 Before proceeding, please read the Cloud Foundry [Code of Conduct](https://www.cloudfoundry.org/code-of-conduct/)!
 
 ## Purpose
