@@ -52,6 +52,7 @@
   * [[Updating Ruby Package in CAPI Release]]
   * [[Updating our ruby protobuf models for BBS]]
   * [[What is EventMachine and how we are using it]]
+  * [[Dependancy Overview (WIP)]]
 * Troubleshooting
   * [[Ruby Console Script to Find Fields that Cannot Be Decrypted]]
   * [[Logging database queries in unit tests]]
