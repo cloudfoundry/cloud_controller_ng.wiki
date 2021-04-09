@@ -5,6 +5,7 @@
   * [[Cleaning up a full Bosh director]]
 * Contributing
   * [[Tips and Tricks]]
+  * [Cloud Controller API v3 Style Guide](https://github.com/cloudfoundry/cloud_controller_ng/blob/main/docs/v3_style_guide.md)
   * Playbooks
     * [[CAPI Migration Style Guide]]
     * [[How to Convert a V2 Endpoint to a V3 Endpoint]]
@@ -42,6 +43,7 @@
     * [[Labeling Cloud Foundry API resources with a git SHA]]
     * [[Label terminology]]
   * Services
+    * [SAPI handover document](https://docs.google.com/document/d/1sRZOFOFXEQQjqQpSQe3clzt9zHY94M61vuC45DEgZ4A/edit?usp=sharing)
     * [[So you want a broker with volume mounts?]]
     * [[How to Make a Shareable Service Instance]]
   * Sidecars
