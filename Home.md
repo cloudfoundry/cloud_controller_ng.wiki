@@ -11,7 +11,7 @@ This wiki is a collection of long-form content related to the Cloud Controller t
 ## Important Links
 
 - CF Documentation: http://docs.cloudfoundry.org/
-- V3 API Docs: http://apidocs.cloudfoundry.org
+- V3 API Docs: https://v3-apidocs.cloudfoundry.org/
 - V2 API Docs (Deprecated): http://apidocs.cloudfoundry.org
 - Tracker (Project Management): https://www.pivotaltracker.com/n/projects/966314
 - CAPI Team Wiki: https://github.com/cloudfoundry/capi-team-checklists/wiki
