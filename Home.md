@@ -16,7 +16,7 @@ This wiki is a collection of long-form content related to the Cloud Controller t
 - Tracker (Project Management): https://www.pivotaltracker.com/n/projects/966314
 - CAPI Team Wiki: https://github.com/cloudfoundry/capi-team-checklists/wiki
 - Travis: https://travis-ci.org/cloudfoundry/cloud_controller_ng
-- Boxes & Lines diagrams: https://drive.google.com/drive/folders/0B2jIejYdNcaycHdyc0lMWERDcDg
+- Boxes & Lines diagrams: https://drive.google.com/drive/folders/0B2jIejYdNcaycHdyc0lMWERDcDg?resourcekey=0-ofn6Znrzw3VhYawg3JtYpA&usp=sharing
 
 ## Contributing
 
