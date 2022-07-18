@@ -24,7 +24,7 @@ bosh vendor-package ruby-2.4.6-r0.7.0 ~/workspace/ruby-release/
 9. Go into the `capi-release/jobs` directory. Search recursively and replace each instance of `ruby-2.4-r5` by `ruby-2.4.6-r0.9.0`
 10. The resulting git diff should be similar to e.g. https://github.com/cloudfoundry/capi-release/pull/237/files
 
-# Testing the updated ruby package
+## Testing the updated ruby package
 1. Target a bosh-lite. run `deploy_only_new_capi`. This creates and uploads `capi-release`, and does a bosh deploy.
 2. Validate that it works:
 ```
@@ -35,16 +35,11 @@ ruby -v
 # Should see "ruby NEW-VERSION"
 ```
 
-# Updating the capi-migration-compatibility dockerfile
-
-Replace the version and make a PR of following file:
-https://github.com/cloudfoundry/capi-dockerfiles/blob/main/capi-migration-compatibility/Dockerfile
-
-# Updating Capi-workspace
+## Updating Capi-workspace
 
 Update this file: https://github.com/cloudfoundry/capi-workspace/blob/ebf062d2037b3fc788993aa49d03026bddc2e84f/install-scripts/ruby.sh#L6
 
-# Updating Bundler
+## Updating Bundler
 
 If you updated bundler, rebundle (`bundle update --bundler`) with the new version in the following repos/directories: 
 
@@ -53,6 +48,40 @@ If you updated bundler, rebundle (`bundle update --bundler`) with the new versio
 * https://github.com/cloudfoundry/capi-release/tree/develop/spec
 * https://github.com/cloudfoundry/capi-release/blob/develop/packages/cloud_controller_ng/packaging
 
-# Updating capi-runtime-ci dockerfile
+## Updating Dockerfiles: 
 
-Update this file for new ruby version: https://github.com/cloudfoundry/capi-dockerfiles/blob/main/capi-runtime-ci/Dockerfile. Most notably, this Dockerfile is used for creating the capi-release tarball in the https://ci.cake.capi.land/teams/main/pipelines/capi/jobs/create-capi-release job. Update the version and open a PR.
+These Dockerfiles are all in the same repository.  Create one PR to update the following:
+
+* [capi-runtime-ci](https://github.com/cloudfoundry/capi-dockerfiles/blob/main/capi-runtime-ci/Dockerfile)
+  * this Dockerfile is used for creating the capi-release tarball in the https://ci.cake.capi.land/teams/main/pipelines/capi/jobs/create-capi-release job
+* [capi-migration-compatibility](https://github.com/cloudfoundry/capi-dockerfiles/blob/main/capi-migration-compatibility/Dockerfile)
+* [capi-ruby-units](https://github.com/cloudfoundry/capi-dockerfiles/blob/main/capi-ruby-units/Dockerfile)
+  * This Dockerfile is used for [running unit tests](https://github.com/cloudfoundry/capi-ci/blob/b2b5ad7beb997e2f82c2d1cf21ae947239048b19/ci/test-unit/run_cc_unit_tests.yml#L8) in Concourse
+  * It's best to test out changes to this Dockerfile manually. There can be several gotchas as the container needs to run bundle, mysql, and postgres. See detailed instructions on how to test changes to this Dockerfile [here](#ruby-units-instructions).
+
+
+After merging in your PR, be sure to watch the [https://ci.cake.capi.land/teams/main/pipelines/docker-images](https://ci.cake.capi.land/teams/main/pipelines/docker-images) pipeline for failures.
+
+
+***
+
+
+#### <a name="ruby-units-instructions">Updating the capi-ruby-units Dockerfile detailed steps</a>
+
+Updating ruby in the ruby-units Dockerfile may cause additional failures, as different linux releases may install different versions of dependencies in the following `apt-get install` command.  In particular, look out for upgrades in MariaDB (mysql) and Postgres.  
+
+To update your Dockerfile, follow these steps:  
+1. `cd ~/workspace/capi-dockerfiles/capi-ruby-units`
+1. Open `Dockerfile`.  check [the official ruby docker images](https://hub.docker.com/_/ruby) for an appropriate base image, and replaced the existing one (e.g. replace `FROM ruby:2.5-stretch` with `FROM ruby:2.7-buster`).
+1. Update any other steps as necessary (e.g. replace `RUN gem install bundler -v 1.17.3` with `RUN gem install bundler -v 2.2.4`)
+1. run `docker build .` to see if the docker image builds successfully
+1. Test the resulting dockerfile.  To do so, run the image in interactive mode: `docker run -it <image_name> /bin/bash`
+1. clone CCNG: `git clone https://github.com/cloudfoundry/cloud_controller_ng.git` 
+1. `cd cloud_controller_ng` 
+1. start mysql: `service mysql start`
+1. run unit tests for MySql: `DB=mysql ./bin/bundle exec rake spec`
+1. start postgres: `service postgresql start`
+1. run unit tests for PostgreSql: `DB=postgres ./bin/bundle exec rake spec`
+
+If both unit tests for mysql and postgres pass, then you may be ready to push the updated Dockerfile.  However, beware that the pipeline actually runs this script: https://github.com/cloudfoundry/capi-ci/blob/d358203acbd0e5be4a5ce6ecb61e2c9115118dc2/ci/test-unit/run_cc_unit_tests.  You may see failures depending on any differences from the above commands do to what this script runs.  
+
