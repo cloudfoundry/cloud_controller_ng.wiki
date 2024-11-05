@@ -1,4 +1,4 @@
-# Updating the ruby package in CAPI release will allow CAPI jobs to use an updated version of ruby.
+# Updating the ruby package in CAPI release
 
 A ruby package spec file contains metadata providing which version of ruby, rubygems, and other supportive libraries. The packaging scripts specifies un-compressing these dependencies and installing them on our instances. (Q: Where does bosh get the ruby source code from?)
 
