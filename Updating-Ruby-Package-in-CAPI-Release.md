@@ -13,8 +13,8 @@ git clone https://github.com/cloudfoundry/bosh-package-ruby-release
 4. Populate the new `private.yml` with the blobstore credentials found in the ARI GCP project
 5. Run the `vendor-package` command to create 2 new directories that point to the updated ruby package
 ```
-bosh vendor-package ruby-2.4.6-r0.7.0 ~/workspace/ruby-release/
-# It creates .final_builds/packages/ruby-2.4.6-r0.9.0/ and packages/ruby-2.4.6-r0.9.0/
+bosh vendor-package ruby-3.3 ~/workspace/ruby-release/
+# It creates .final_builds/packages/ruby-3.3/ and packages/ruby-3.3/
 ```
 6. Delete the old ruby package `rm -rf packages/ruby-2.4-r5/`
 7. In `capi-release/src/cloud_controller_ng/.ruby-version` change `2.4.5` to `2.4.6`.
