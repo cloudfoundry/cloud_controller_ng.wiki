@@ -6,13 +6,11 @@ Steps to update ruby package (metadata for the ruby run for capi jobs)
 
 1. Get the most up-to-date version of bosh ruby-release:
 ```
-git clone https://github.com/bosh-packages/ruby-release
--or-
-cd ~/workspace/ruby-release && git pull
+git clone https://github.com/cloudfoundry/bosh-package-ruby-release
 ```
 2. `cd ~/workspace/capi-release`
 3. `touch config/private.yml`
-4. Populate the new `private.yml` with the blobstore credentials found in LastPass under "Shared CF-CAPI / capi-release private.yml"
+4. Populate the new `private.yml` with the blobstore credentials found in the ARI GCP project
 5. Run the `vendor-package` command to create 2 new directories that point to the updated ruby package
 ```
 bosh vendor-package ruby-2.4.6-r0.7.0 ~/workspace/ruby-release/
