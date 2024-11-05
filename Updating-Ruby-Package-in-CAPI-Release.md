@@ -8,30 +8,37 @@ Steps to update ruby package (metadata for the ruby run for capi jobs)
 ```
 git clone https://github.com/cloudfoundry/bosh-package-ruby-release
 ```
-2. `cd ~/workspace/capi-release`
+2. Navigate to `capi-release`:
+```
+cd ~/workspace/capi-release
+```
 3. `touch config/private.yml`
 4. Populate the new `private.yml` with the blobstore credentials found in the ARI GCP project
-5. Run the `vendor-package` command to create 2 new directories that point to the updated ruby package
+5. Run the `vendor-package` command to create 2 new directories that point to the updated ruby package (replace `ruby-3.3` with your desired version)
 ```
 bosh vendor-package ruby-3.3 ~/workspace/ruby-release/
 # It creates .final_builds/packages/ruby-3.3/ and packages/ruby-3.3/
 ```
-6. Delete the old ruby package `rm -rf packages/ruby-2.4-r5/`
-7. In `capi-release/src/cloud_controller_ng/.ruby-version` change `2.4.5` to `2.4.6`.
-8. Go to `cap-release/packages`. Search recursively and replace each instance of `ruby-2.4-r5` by `ruby-2.4.6-r0.9.0`
-9. Go into the `capi-release/jobs` directory. Search recursively and replace each instance of `ruby-2.4-r5` by `ruby-2.4.6-r0.9.0`
-10. The resulting git diff should be similar to e.g. https://github.com/cloudfoundry/capi-release/pull/237/files
+6. Delete the old ruby package `rm -rf packages/ruby-3.2/`
+7. Go to `capi-release/packages`. Search recursively and replace each instance of `ruby-3.2` with `ruby-3.3`
+8. Go into the `capi-release/jobs` directory. Search recursively and replace each instance of `ruby-3.2` with `ruby-3.3`
+9. The resulting git diff should be similar to https://github.com/cloudfoundry/capi-release/pull/237/files
+10. Commit and create a PR for `capi-release`
+
+### Updating cloud_controller_ng
+
+1. In `capi-release/src/cloud_controller_ng/.ruby-version` update to your new version (e.g. bump `3.2` to `3.3`.
+2. Commit and create a pull request for `cloud_controller_ng`
 
 ## Testing the updated ruby package
 1. Target a bosh-lite. run `deploy_only_new_capi`. This creates and uploads `capi-release`, and does a bosh deploy.
 2. Validate that it works:
 ```
 bosh ssh api
-cd /var/vcap/jobs/cloud_controller_ng/bin
-. ruby_version.sh
-ruby -v
+/var/vcap/packaging/ruby/bin/ruby -v
 # Should see "ruby NEW-VERSION"
 ```
+3. Also run CATs
 
 ## Updating Capi-workspace
 
