@@ -14,7 +14,7 @@ cd ~/workspace/capi-release
 4. Populate the new `private.yml` with the blobstore credentials found in the ARI GCP project
 5. Run the `vendor-package` command to create 2 new directories that point to the updated ruby package (replace `ruby-3.3` with your desired version)
 ```
-bosh vendor-package ruby-3.3 ~/workspace/ruby-release/
+bosh vendor-package ruby-3.3 ~/workspace/capi-release/
 # It creates .final_builds/packages/ruby-3.3/ and packages/ruby-3.3/
 ```
 6. Delete the old ruby package `rm -rf packages/ruby-3.2/`
