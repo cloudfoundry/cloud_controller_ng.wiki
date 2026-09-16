@@ -38,6 +38,12 @@ bosh ssh api
 ```
 3. Also run CATs
 
+## Updating capi-ci
+
+Update the Ruby package bump here:
+
+https://github.com/cloudfoundry/capi-ci/blob/fd57bfc71fc4c8647ae99a30708740937a499eb4/ci/pipeline.yml#L2177-L2181
+
 ## Updating Capi-workspace
 
 Update this file: https://github.com/cloudfoundry/capi-workspace/blob/ebf062d2037b3fc788993aa49d03026bddc2e84f/install-scripts/ruby.sh#L6
